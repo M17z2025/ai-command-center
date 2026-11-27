@@ -47,6 +47,18 @@ class ComplianceGateTests(unittest.TestCase):
         original = json.loads((ROOT / "templates" / "PRODUCT_COMPLIANCE.json").read_text())
         self.assertTrue(gate.check(original))
 
+    def test_mandatory_assurance_cannot_be_waived(self):
+        for identifier in gate.MANDATORY_ASSURANCE:
+            with self.subTest(control=identifier):
+                record = approved_record()
+                record["controls"][identifier].update(state="not_applicable", rationale="Attempted waiver")
+                self.assertTrue(any(identifier + " must pass" in e for e in gate.check(record)))
+
+    def test_missing_assurance_record_blocks(self):
+        record = approved_record()
+        del record["controls"]["soc2_control_assurance"]
+        self.assertTrue(any("soc2_control_assurance is missing" in e for e in gate.check(record)))
+
     def test_missing_evidence_blocks(self):
         record = approved_record()
         record["controls"]["security_and_access"]["evidence"] = []
