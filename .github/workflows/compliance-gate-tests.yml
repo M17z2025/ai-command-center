@@ -32,7 +32,9 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_compliance_gate.py' -v
       - name: Confirm unapproved example fails closed
         run: |
-          if python scripts/compliance_gate.py templates/PRODUCT_COMPLIANCE.json; then
-            echo "::error::Unreviewed template must fail compliance gate"
+          status=0
+          python scripts/compliance_gate.py templates/PRODUCT_COMPLIANCE.json || status=$?
+          if [ "$status" -ne 1 ]; then
+            echo "::error::Expected deliberate manifest rejection (exit 1), got $status"
             exit 1
           fi
