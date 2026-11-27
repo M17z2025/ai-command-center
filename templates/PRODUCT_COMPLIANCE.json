@@ -127,6 +127,36 @@
       "evidence": [],
       "reviewer": "",
       "rationale": ""
+    },
+    "soc2_control_assurance": {
+      "state": "not_verified",
+      "evidence": [],
+      "reviewer": "",
+      "rationale": ""
+    },
+    "iso27001_isms_assurance": {
+      "state": "not_verified",
+      "evidence": [],
+      "reviewer": "",
+      "rationale": ""
+    },
+    "release_change_management": {
+      "state": "not_verified",
+      "evidence": [],
+      "reviewer": "",
+      "rationale": ""
+    },
+    "security_risk_management": {
+      "state": "not_verified",
+      "evidence": [],
+      "reviewer": "",
+      "rationale": ""
+    },
+    "business_continuity_assurance": {
+      "state": "not_verified",
+      "evidence": [],
+      "reviewer": "",
+      "rationale": ""
     }
   },
   "review": {
