@@ -122,6 +122,23 @@ class ComplianceGateTests(unittest.TestCase):
                             for e in gate.check(record)))
 
 
+    def test_owner_cannot_self_review_legal_or_controls(self):
+        record = approved_record()
+        record["legal"]["reviewer"] = " productowner "
+        self.assertIn("Legal reviewer must differ from the product owner.", gate.check(record))
+        for identifier in gate.CONTROL_IDS:
+            with self.subTest(control=identifier):
+                record = approved_record()
+                record["controls"][identifier]["reviewer"] = "PRODUCTOWNER"
+                self.assertIn(f"controls.{identifier} reviewer must differ from the product owner.", gate.check(record))
+
+    def test_schema_version_requires_integer_not_boolean_or_float(self):
+        for version in (True, 1.0, "1"):
+            with self.subTest(version=version):
+                record = approved_record()
+                record["schema_version"] = version
+                self.assertTrue(any("schema_version" in e for e in gate.check(record)))
+
     def test_review_dates_reject_future_and_noncanonical_values(self):
         for value in ("20261112", "2026-W01-1", "2026-02-30", "9999-12-31", "2026-11-12 ", None):
             with self.subTest(value=value):
