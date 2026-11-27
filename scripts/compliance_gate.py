@@ -29,7 +29,14 @@ CONTROL_IDS = (
     "agent_action_governance",
     "education_high_risk_scoping",
     "medical_device_scoping",
+    "soc2_control_assurance",
+    "iso27001_isms_assurance",
+    "release_change_management",
+    "security_risk_management",
+    "business_continuity_assurance",
 )
+MANDATORY_ASSURANCE = ("soc2_control_assurance","iso27001_isms_assurance","release_change_management","security_risk_management","business_continuity_assurance")
+
 FLAGS = (
     "children_likely", "personal_data", "special_category_data",
     "financial_transactions", "autonomous_external_actions",
@@ -146,6 +153,10 @@ def check(record: object) -> list[str]:
         if state == "not_applicable":
             require(meaningful(item.get("rationale")),
                     f"controls.{identifier} requires a non-applicability rationale.")
+    for identifier in MANDATORY_ASSURANCE:
+        if isinstance(controls.get(identifier), dict):
+            require(controls[identifier].get("state") == "pass",
+                    f"controls.{identifier} must pass for every active product; inherited controls require evidence.")
     for flag, identifier in TRIGGERED.items():
         if project.get(flag) is True and isinstance(controls.get(identifier), dict):
             require(controls[identifier].get("state") == "pass",
