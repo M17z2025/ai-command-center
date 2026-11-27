@@ -65,6 +65,8 @@ A task is Done only when all applicable conditions are satisfied.
 
 ## Regulatory compliance and AI governance
 For every material development and release:
+- SOC 2 Trust Services Criteria and ISO/IEC 27001:2022 assurance are mandatory baseline controls. Evidence for inherited/shared controls must be scoped and independently reviewed; no mandatory assurance record may be waived as not applicable.
+- Product compliance is evaluated against all applicable laws in its actual operating markets. Certification and attestation are separate independent external activities, not implied by a product release.
 - Product/jurisdiction data and AI inventories are current, including roles and intended uses.
 - Applicable UK/EU rules and sector-specific requirements have been assessed rather than guessed; EU AI Act high-risk classification is separate from internal business priority.
 - Privacy/data flows, lawful bases, DPIA decisions, vendor/processor due diligence and data subject rights are documented where relevant.
