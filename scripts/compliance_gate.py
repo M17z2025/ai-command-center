@@ -161,8 +161,13 @@ def check(record: object) -> list[str]:
         if project.get(flag) is True and isinstance(controls.get(identifier), dict):
             require(controls[identifier].get("state") == "pass",
                     f"controls.{identifier} must pass because project.{flag} is true.")
+    if project.get("personal_data") is True or project.get("special_category_data") is True or project.get("children_likely") is True:
+        for identifier in ("privacy_data_mapping", "lawful_basis_and_notices", "data_subject_rights_and_retention", "security_and_access"):
+            if isinstance(controls.get(identifier), dict):
+                require(controls[identifier].get("state") == "pass",
+                        f"controls.{identifier} must pass for products processing personal data.")
     if has_ai is True:
-        for identifier in ("ai_governance_and_testing",):
+        for identifier in ("ai_governance_and_testing", "ai_transparency_and_synthetic_media"):
             if isinstance(controls.get(identifier), dict):
                 require(controls[identifier].get("state") == "pass",
                         f"controls.{identifier} must pass for an AI product.")
