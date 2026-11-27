@@ -64,6 +64,11 @@ def meaningful(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip()) and value.strip().upper() not in EMPTY and not value.startswith("REPLACE_WITH_")
 
 
+def independent_of_owner(owner: object, reviewer: object) -> bool:
+    return (meaningful(owner) and meaningful(reviewer)
+            and str(owner).strip().casefold() != str(reviewer).strip().casefold())
+
+
 def date_valid(value: object) -> bool:
     if not isinstance(value, str) or re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value) is None:
         return False
@@ -82,7 +87,8 @@ def check(record: object) -> list[str]:
 
     if not isinstance(record, dict):
         return ["Manifest must be a JSON object."]
-    require(record.get("schema_version") == 1, "schema_version must equal 1.")
+    require(type(record.get("schema_version")) is int and record["schema_version"] == 1,
+            "schema_version must equal integer 1.")
     project = record.get("project")
     if not isinstance(project, dict):
         return errors + ["Missing project object."]
@@ -127,6 +133,8 @@ def check(record: object) -> list[str]:
         return errors + ["Missing legal object."]
     require(legal.get("status") == "approved", "legal.status must be approved after independent review.")
     require(meaningful(legal.get("reviewer")), "legal.reviewer is required.")
+    require(independent_of_owner(project.get("accountable_owner"), legal.get("reviewer")),
+            "Legal reviewer must differ from the product owner.")
     require(date_valid(legal.get("review_date")), "legal.review_date must be ISO YYYY-MM-DD.")
     require(meaningful(legal.get("sector_regulator_assessment")), "legal.sector_regulator_assessment is required.")
     decisions = legal.get("jurisdiction_decisions")
@@ -150,6 +158,8 @@ def check(record: object) -> list[str]:
         require(isinstance(state, str) and state in {"pass", "not_applicable"},
                 f"controls.{identifier} is {state!r}, expected independently reviewed pass/not_applicable.")
         require(meaningful(item.get("reviewer")), f"controls.{identifier} requires reviewer.")
+        require(independent_of_owner(project.get("accountable_owner"), item.get("reviewer")),
+                f"controls.{identifier} reviewer must differ from the product owner.")
         if state == "pass":
             ev = item.get("evidence")
             require(isinstance(ev, list) and bool(ev) and all(meaningful(e) for e in ev),
@@ -183,9 +193,8 @@ def check(record: object) -> list[str]:
     require(meaningful(review.get("independent_reviewer")), "review.independent_reviewer required.")
     require(date_valid(review.get("date")), "review.date must be ISO YYYY-MM-DD.")
     require(meaningful(review.get("release_ticket")), "review.release_ticket must identify a real release review.")
-    if meaningful(project.get("accountable_owner")) and meaningful(review.get("independent_reviewer")):
-        require(project["accountable_owner"].strip().casefold() != review["independent_reviewer"].strip().casefold(),
-                "Independent reviewer must differ from the product owner.")
+    require(independent_of_owner(project.get("accountable_owner"), review.get("independent_reviewer")),
+            "Independent reviewer must differ from the product owner.")
     return errors
 
 
