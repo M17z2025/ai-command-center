@@ -122,5 +122,15 @@ class ComplianceGateTests(unittest.TestCase):
                             for e in gate.check(record)))
 
 
+    def test_review_dates_reject_future_and_noncanonical_values(self):
+        for value in ("20261112", "2026-W01-1", "2026-02-30", "9999-12-31", "2026-11-12 ", None):
+            with self.subTest(value=value):
+                for section, field in (("legal", "review_date"), ("review", "date")):
+                    record = approved_record()
+                    record[section][field] = value
+                    self.assertTrue(any(field in error for error in gate.check(record)))
+
+
+
 if __name__ == "__main__":
     unittest.main()
