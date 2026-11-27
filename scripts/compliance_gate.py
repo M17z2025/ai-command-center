@@ -35,7 +35,11 @@ CONTROL_IDS = (
     "security_risk_management",
     "business_continuity_assurance",
 )
-MANDATORY_ASSURANCE = ("soc2_control_assurance","iso27001_isms_assurance","release_change_management","security_risk_management","business_continuity_assurance")
+MANDATORY_ASSURANCE = (
+    "soc2_control_assurance", "iso27001_isms_assurance", "release_change_management",
+    "security_risk_management", "business_continuity_assurance", "security_and_access",
+    "asset_and_vendor_inventory", "incident_and_recovery", "supplier_assurance",
+)
 
 FLAGS = (
     "children_likely", "personal_data", "special_category_data",
@@ -96,11 +100,11 @@ def check(record: object) -> list[str]:
     has_ai = ai.get("has_ai")
     require(type(has_ai) is bool, "ai.has_ai requires a true/false decision.")
     risk = ai.get("eu_ai_act_risk")
-    require(risk in RISK, "ai.eu_ai_act_risk is invalid.")
-    require(risk not in {"pending_assessment", "prohibited"},
+    require(isinstance(risk, str) and risk in RISK, "ai.eu_ai_act_risk is invalid.")
+    require(isinstance(risk, str) and risk not in {"pending_assessment", "prohibited"},
             "AI Act risk is pending/prohibited; release must remain blocked.")
     roles = ai.get("roles")
-    require(isinstance(roles, list) and all(role in ROLES for role in roles),
+    require(isinstance(roles, list) and all(isinstance(role, str) and role in ROLES for role in roles),
             "ai.roles must be a list of valid EU AI Act roles.")
     systems = ai.get("systems")
     require(isinstance(systems, list), "ai.systems must be a list.")
@@ -143,7 +147,7 @@ def check(record: object) -> list[str]:
             errors.append(f"controls.{identifier} is missing.")
             continue
         state = item.get("state")
-        require(state in {"pass", "not_applicable"},
+        require(isinstance(state, str) and state in {"pass", "not_applicable"},
                 f"controls.{identifier} is {state!r}, expected independently reviewed pass/not_applicable.")
         require(meaningful(item.get("reviewer")), f"controls.{identifier} requires reviewer.")
         if state == "pass":
