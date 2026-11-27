@@ -78,6 +78,25 @@ class ComplianceGateTests(unittest.TestCase):
                                       "human_oversight":"Human escalation"}])
         self.assertTrue(any("pending/prohibited" in e for e in gate.check(record)))
 
+    def test_malformed_enum_values_are_rejected_without_crashing(self):
+        for field, value in (("eu_ai_act_risk", {}), ("roles", [{}])):
+            with self.subTest(field=field):
+                record = approved_record()
+                record["ai"][field] = value
+                self.assertTrue(gate.check(record))
+        record = approved_record()
+        record["controls"]["security_and_access"]["state"] = []
+        self.assertTrue(gate.check(record))
+
+    def test_core_security_controls_required_without_personal_data(self):
+        record = approved_record()
+        record["project"]["personal_data"] = False
+        for identifier in ("security_and_access", "asset_and_vendor_inventory", "incident_and_recovery", "supplier_assurance"):
+            with self.subTest(control=identifier):
+                candidate = copy.deepcopy(record)
+                candidate["controls"][identifier].update(state="not_applicable", rationale="Attempted waiver")
+                self.assertTrue(any(identifier + " must pass" in error for error in gate.check(candidate)))
+
     def test_product_owner_cannot_self_review(self):
         record = approved_record()
         record["review"]["independent_reviewer"] = "ProductOwner"
