@@ -10,6 +10,7 @@ import argparse
 import datetime as dt
 import json
 import pathlib
+import re
 import sys
 
 CONTROL_IDS = (
@@ -64,11 +65,10 @@ def meaningful(value: object) -> bool:
 
 
 def date_valid(value: object) -> bool:
-    if not meaningful(value):
+    if not isinstance(value, str) or re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value) is None:
         return False
     try:
-        dt.date.fromisoformat(str(value))
-        return True
+        return dt.date.fromisoformat(value) <= dt.date.today()
     except ValueError:
         return False
 
