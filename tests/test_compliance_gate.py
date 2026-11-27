@@ -84,5 +84,24 @@ class ComplianceGateTests(unittest.TestCase):
         self.assertTrue(any("must differ" in e for e in gate.check(record)))
 
 
+    def test_personal_data_controls_cannot_be_waived(self):
+        for identifier in ("privacy_data_mapping", "lawful_basis_and_notices",
+                           "data_subject_rights_and_retention", "security_and_access"):
+            with self.subTest(control=identifier):
+                record = approved_record()
+                record["controls"][identifier].update(state="not_applicable", rationale="Attempted waiver")
+                self.assertTrue(any(identifier + " must pass" in e for e in gate.check(record)))
+
+    def test_ai_transparency_assessment_cannot_be_waived(self):
+        record = approved_record()
+        record["ai"].update(has_ai=True, roles=["deployer"], eu_ai_act_risk="transparency",
+                            systems=[{"name":"Chat","purpose":"Help","model_or_supplier":"Example",
+                                      "human_oversight":"Human escalation"}])
+        record["controls"]["ai_transparency_and_synthetic_media"].update(
+            state="not_applicable", rationale="Attempted waiver")
+        self.assertTrue(any("ai_transparency_and_synthetic_media must pass" in e
+                            for e in gate.check(record)))
+
+
 if __name__ == "__main__":
     unittest.main()
