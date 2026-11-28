@@ -37,6 +37,8 @@ The CLI requires `--expected-repository` from trusted release context (for examp
 
 The manifest is a **register**, not proof. Every PASS needs a traceable evidence reference plus named independent reviewer. Every NOT APPLICABLE needs a documented explanation plus independent review. Pending, prohibited/unknown legal classification, missing evidence, and blocked controls fail closed. Neither the implementing developer nor an AI agent may self-certify regulated or material security findings.
 
+Each entry in `ai.systems` must also record `eu_ai_act_risk` (`minimal`, `transparency`, or `high` after independent assessment). Missing, pending, prohibited or invalid system classifications block release even if the product-level classification is approved. The product-level label must conservatively cover the most restrictive listed system for this internal gate; these labels do not constitute a legal hierarchy or replace system-specific review, concurrent transparency obligations, or independent assessment.
+
 Control outcome vocabulary: `pass`, `not_applicable`, `not_verified`, `blocked`. Risk classifications and approval are independent from operational priority.
 
 Release sequence:
