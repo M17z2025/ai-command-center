@@ -186,6 +186,30 @@ class ComplianceGateTests(unittest.TestCase):
             jurisdiction=" zambia ", rationale="Synthetic test assessment")
         self.assertEqual(gate.check(record), [])
 
+
+    def test_conflicting_jurisdiction_decisions_block(self):
+        record = approved_record()
+        record["legal"]["jurisdiction_decisions"].append(
+            {"jurisdiction": " uk ", "obligation": " uk  gdpr ", "applies": False,
+             "rationale": "Contradictory synthetic assessment"})
+        self.assertTrue(any("conflicts with an earlier applicability decision" in e
+                            for e in gate.check(record)))
+        record["legal"]["jurisdiction_decisions"].reverse()
+        self.assertTrue(any("conflicts with an earlier applicability decision" in e
+                            for e in gate.check(record)))
+
+    def test_separate_obligations_and_consistent_decisions_allowed(self):
+        record = approved_record()
+        record["legal"]["jurisdiction_decisions"].extend([
+            {"jurisdiction": " UK ", "obligation": "uk gdpr", "applies": True,
+             "rationale": "Consistent synthetic assessment"},
+            {"jurisdiction": "UK", "obligation": "PECR", "applies": False,
+             "rationale": "Separate synthetic obligation"},
+            {"jurisdiction": "Zambia", "obligation": "UK GDPR", "applies": False,
+             "rationale": "Separate synthetic market"},
+        ])
+        self.assertEqual(gate.check(record), [])
+
     def test_release_review_cannot_predate_legal_review(self):
         record = approved_record()
         record["review"]["date"] = "2026-11-11"
