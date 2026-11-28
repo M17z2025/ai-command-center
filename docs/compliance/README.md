@@ -33,6 +33,8 @@ Official references: https://www.iso.org/standard/27001 ; https://www.iso.org/st
 ## Evidence and release gates
 Each active product must eventually contain `compliance/PRODUCT_COMPLIANCE.json` matching `templates/PRODUCT_COMPLIANCE.json` and must run `scripts/compliance_gate.py` (copied or properly reused) in its PR and release checks.
 
+The CLI requires `--expected-repository` from trusted release context (for example `python scripts/compliance_gate.py compliance/PRODUCT_COMPLIANCE.json --expected-repository "$GITHUB_REPOSITORY"` in GitHub Actions). It rejects manifests belonging to another repository. Do not derive this argument from the manifest or an untrusted pull-request input. Repository matching does not establish exact artifact or commit binding; independently verify those before deployment.
+
 The manifest is a **register**, not proof. Every PASS needs a traceable evidence reference plus named independent reviewer. Every NOT APPLICABLE needs a documented explanation plus independent review. Pending, prohibited/unknown legal classification, missing evidence, and blocked controls fail closed. Neither the implementing developer nor an AI agent may self-certify regulated or material security findings.
 
 Control outcome vocabulary: `pass`, `not_applicable`, `not_verified`, `blocked`. Risk classifications and approval are independent from operational priority.
