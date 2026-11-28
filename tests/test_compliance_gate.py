@@ -139,6 +139,33 @@ class ComplianceGateTests(unittest.TestCase):
                 record["schema_version"] = version
                 self.assertTrue(any("schema_version" in e for e in gate.check(record)))
 
+
+    def test_placeholder_repository_and_reviewer_block(self):
+        for value in ("M17z2025/REPLACE_WITH_REPOSITORY", "M17z2025/replace_with_custom",
+                      "owner/..", "repo", "https://github.com/owner/repo", " owner/repo"):
+            with self.subTest(repository=value):
+                record = approved_record()
+                record["project"]["repository"] = value
+                self.assertTrue(any("project.repository" in error for error in gate.check(record)))
+        for value in (" replace_with_reviewer ", "Replace_With_Example", "UNKNOWN"):
+            with self.subTest(reviewer=value):
+                record = approved_record()
+                record["review"]["independent_reviewer"] = value
+                self.assertTrue(any("independent_reviewer" in error for error in gate.check(record)))
+        record = approved_record()
+        record["controls"]["security_and_access"]["evidence"] = [" replace_with_evidence "]
+        self.assertTrue(any("traceable evidence" in error for error in gate.check(record)))
+
+    def test_ambiguous_json_is_rejected(self):
+        for raw in ('{"a":1,"a":2}', '{"a":{"b":1,"b":2}}',
+                    '{"x":NaN}', '{"x":Infinity}', '{"x":-Infinity}'):
+            with self.subTest(raw=raw):
+                with self.assertRaises(ValueError):
+                    gate.parse_manifest(raw)
+        self.assertEqual(gate.parse_manifest('{"a":{"b":1},"c":{"b":2}}'),
+                         {"a":{"b":1},"c":{"b":2}})
+
+
     def test_review_dates_reject_future_and_noncanonical_values(self):
         for value in ("20261112", "2026-W01-1", "2026-02-30", "9999-12-31", "2026-11-12 ", None):
             with self.subTest(value=value):
