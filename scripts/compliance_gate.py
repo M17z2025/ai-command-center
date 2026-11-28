@@ -73,6 +73,11 @@ def repository_valid(value: object) -> bool:
             and all(meaningful(part) and part not in {".", ".."} for part in value.split("/")))
 
 
+def repository_matches(value, expected):
+    return (repository_valid(value) and repository_valid(expected)
+            and value.casefold() == expected.casefold())
+
+
 def reject_duplicate_keys(pairs):
     result = {}
     for key, value in pairs:
@@ -105,7 +110,7 @@ def date_valid(value: object) -> bool:
         return False
 
 
-def check(record: object) -> list[str]:
+def check(record: object, *, expected_repository: str | None = None) -> list[str]:
     errors: list[str] = []
 
     def require(condition: bool, description: str) -> None:
@@ -121,6 +126,9 @@ def check(record: object) -> list[str]:
         return errors + ["Missing project object."]
     require(repository_valid(project.get("repository")),
             "project.repository must be a non-placeholder owner/repository identifier.")
+    if expected_repository is not None:
+        require(repository_matches(project.get("repository"), expected_repository),
+                "Manifest repository must match the independently supplied release repository.")
     for key in ("product_name", "legal_entity", "accountable_owner"):
         require(meaningful(project.get(key)), f"project.{key} is required.")
     markets = project.get("markets")
@@ -249,13 +257,17 @@ def check(record: object) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=pathlib.Path, help="Path to compliance/PRODUCT_COMPLIANCE.json")
+    parser.add_argument("--expected-repository", required=True,
+                        help="Trusted release repository (owner/name), supplied by CI, not by the manifest")
     args = parser.parse_args()
+    if not repository_valid(args.expected_repository):
+        parser.error("--expected-repository must be a non-placeholder owner/repository identifier")
     try:
         record = parse_manifest(args.manifest.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, ValueError) as exc:
         print(f"BLOCKED: could not read valid manifest: {exc}", file=sys.stderr)
         return 2
-    errors = check(record)
+    errors = check(record, expected_repository=args.expected_repository)
     if errors:
         print(f"BLOCKED: {len(errors)} unresolved compliance record issue(s):", file=sys.stderr)
         for error in errors:
