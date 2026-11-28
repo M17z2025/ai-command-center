@@ -110,6 +110,18 @@ def date_valid(value: object) -> bool:
         return False
 
 
+def system_risk_errors(system, product_risk, index):
+    if not isinstance(system, dict):
+        return []  # existing shape check rejects non-objects
+    risk = system.get('eu_ai_act_risk')
+    ranks = {'minimal': 0, 'transparency': 1, 'high': 2}
+    if not isinstance(risk, str) or risk not in ranks:
+        return [f'ai.systems[{index}].eu_ai_act_risk must be assessed and cannot be pending/prohibited.']
+    if isinstance(product_risk, str) and product_risk in ranks and ranks[product_risk] < ranks[risk]:
+        return [f'ai.systems[{index}] risk cannot exceed the declared product risk.']
+    return []
+
+
 def check(record: object, *, expected_repository: str | None = None) -> list[str]:
     errors: list[str] = []
 
@@ -161,6 +173,7 @@ def check(record: object, *, expected_repository: str | None = None) -> list[str
                 require(isinstance(system, dict) and
                         all(meaningful(system.get(k)) for k in ("name", "purpose", "model_or_supplier", "human_oversight")),
                         f"ai.systems[{index}] requires name, purpose, model_or_supplier and human_oversight.")
+                errors.extend(system_risk_errors(system, risk, index))
     elif has_ai is False:
         require(risk == "not_applicable", "Non-AI products should record risk not_applicable.")
         require(roles == [] and systems == [], "Non-AI products should not list AI roles/systems.")
