@@ -61,7 +61,34 @@ EMPTY = {"", "TBD", "UNKNOWN", "REVIEW_REQUIRED", "REPLACE_WITH_PRODUCT", "REPLA
 
 
 def meaningful(value: object) -> bool:
-    return isinstance(value, str) and bool(value.strip()) and value.strip().upper() not in EMPTY and not value.startswith("REPLACE_WITH_")
+    if not isinstance(value, str):
+        return False
+    normalized = value.strip().upper()
+    return normalized not in EMPTY and not normalized.startswith("REPLACE_WITH_")
+
+
+def repository_valid(value: object) -> bool:
+    return (isinstance(value, str)
+            and re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", value) is not None
+            and all(meaningful(part) and part not in {".", ".."} for part in value.split("/")))
+
+
+def reject_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON object key")
+        result[key] = value
+    return result
+
+
+def reject_nonfinite_constant(value):
+    raise ValueError("Non-finite JSON constant")
+
+
+def parse_manifest(raw: str):
+    return json.loads(raw, object_pairs_hook=reject_duplicate_keys,
+                      parse_constant=reject_nonfinite_constant)
 
 
 def independent_of_owner(owner: object, reviewer: object) -> bool:
@@ -92,7 +119,9 @@ def check(record: object) -> list[str]:
     project = record.get("project")
     if not isinstance(project, dict):
         return errors + ["Missing project object."]
-    for key in ("repository", "product_name", "legal_entity", "accountable_owner"):
+    require(repository_valid(project.get("repository")),
+            "project.repository must be a non-placeholder owner/repository identifier.")
+    for key in ("product_name", "legal_entity", "accountable_owner"):
         require(meaningful(project.get(key)), f"project.{key} is required.")
     markets = project.get("markets")
     require(isinstance(markets, list) and bool(markets) and all(meaningful(m) for m in markets),
@@ -203,8 +232,8 @@ def main() -> int:
     parser.add_argument("manifest", type=pathlib.Path, help="Path to compliance/PRODUCT_COMPLIANCE.json")
     args = parser.parse_args()
     try:
-        record = json.loads(args.manifest.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        record = parse_manifest(args.manifest.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, ValueError) as exc:
         print(f"BLOCKED: could not read valid manifest: {exc}", file=sys.stderr)
         return 2
     errors = check(record)
