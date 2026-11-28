@@ -101,7 +101,7 @@ class ComplianceGateTests(unittest.TestCase):
         record = approved_record()
         record["ai"].update(has_ai=True, roles=["provider"], eu_ai_act_risk="pending_assessment",
                             systems=[{"name":"Chat","purpose":"Customer help","model_or_supplier":"Example",
-                                      "human_oversight":"Human escalation"}])
+                                      "human_oversight":"Human escalation", "eu_ai_act_risk":"transparency"}])
         self.assertTrue(any("pending/prohibited" in e for e in gate.check(record)))
 
     def test_malformed_enum_values_are_rejected_without_crashing(self):
@@ -141,7 +141,7 @@ class ComplianceGateTests(unittest.TestCase):
         record = approved_record()
         record["ai"].update(has_ai=True, roles=["deployer"], eu_ai_act_risk="transparency",
                             systems=[{"name":"Chat","purpose":"Help","model_or_supplier":"Example",
-                                      "human_oversight":"Human escalation"}])
+                                      "human_oversight":"Human escalation", "eu_ai_act_risk":"transparency"}])
         record["controls"]["ai_transparency_and_synthetic_media"].update(
             state="not_applicable", rationale="Attempted waiver")
         self.assertTrue(any("ai_transparency_and_synthetic_media must pass" in e
@@ -243,6 +243,31 @@ class ComplianceGateTests(unittest.TestCase):
         record["review"]["date"] = "2026-11-12"
         self.assertEqual(gate.check(record), [])
 
+
+
+    def test_each_ai_system_requires_assessed_risk(self):
+        record = approved_record()
+        record["ai"].update(has_ai=True, roles=["deployer"], eu_ai_act_risk="high",
+                            systems=[{"name": "Chat", "purpose": "Help", "model_or_supplier": "Example",
+                                      "human_oversight": "Escalation", "eu_ai_act_risk": "high"}])
+        self.assertEqual(gate.check(record), [])
+        for value in (None, "", "pending_assessment", "prohibited", "not_applicable", [], {}, True):
+            with self.subTest(risk=value):
+                record["ai"]["systems"][0]["eu_ai_act_risk"] = value
+                self.assertTrue(any("ai.systems[0].eu_ai_act_risk" in e for e in gate.check(record)))
+
+    def test_product_risk_cannot_mask_higher_risk_ai_system(self):
+        record = approved_record()
+        record["ai"].update(has_ai=True, roles=["deployer"], eu_ai_act_risk="minimal",
+                            systems=[{"name": "Chat", "purpose": "Help", "model_or_supplier": "Example",
+                                      "human_oversight": "Escalation", "eu_ai_act_risk": "minimal"},
+                                     {"name": "Assessment", "purpose": "Synthetic test", "model_or_supplier": "Example",
+                                      "human_oversight": "Escalation", "eu_ai_act_risk": "high"}])
+        self.assertTrue(any("ai.systems[1] risk cannot exceed" in e for e in gate.check(record)))
+        record["ai"]["eu_ai_act_risk"] = "high"
+        self.assertEqual(gate.check(record), [])
+        record["ai"]["systems"][1]["eu_ai_act_risk"] = "prohibited"
+        self.assertTrue(any("ai.systems[1].eu_ai_act_risk" in e for e in gate.check(record)))
 
 
 if __name__ == "__main__":
