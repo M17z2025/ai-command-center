@@ -169,6 +169,7 @@ def check(record: object) -> list[str]:
     decisions = legal.get("jurisdiction_decisions")
     require(isinstance(decisions, list) and bool(decisions), "legal.jurisdiction_decisions must document applicable laws and exclusions.")
     assessed_markets = set()
+    assessed_obligations = {}
     if isinstance(decisions, list):
         for i, decision in enumerate(decisions):
             valid = (isinstance(decision, dict) and
@@ -176,7 +177,14 @@ def check(record: object) -> list[str]:
                      type(decision.get("applies")) is bool and meaningful(decision.get("rationale")))
             require(valid, f"legal.jurisdiction_decisions[{i}] needs jurisdiction, obligation, applies and rationale.")
             if valid:
-                assessed_markets.add(decision["jurisdiction"].strip().casefold())
+                jurisdiction = decision["jurisdiction"].strip().casefold()
+                obligation = " ".join(decision["obligation"].split()).casefold()
+                key = (jurisdiction, obligation)
+                applies = decision["applies"]
+                require(key not in assessed_obligations or assessed_obligations[key] == applies,
+                        f"legal.jurisdiction_decisions[{i}] conflicts with an earlier applicability decision.")
+                assessed_obligations[key] = applies
+                assessed_markets.add(jurisdiction)
     if isinstance(markets, list):
         for market in markets:
             if meaningful(market):
