@@ -175,6 +175,25 @@ class ComplianceGateTests(unittest.TestCase):
                     self.assertTrue(any(field in error for error in gate.check(record)))
 
 
+    def test_each_declared_market_requires_a_valid_legal_decision(self):
+        record = approved_record()
+        record["project"]["markets"].append("Zambia")
+        self.assertTrue(any("Declared market 'Zambia'" in e for e in gate.check(record)))
+        record["legal"]["jurisdiction_decisions"].append(
+            {"jurisdiction": "Zambia", "obligation": "Data protection", "applies": True, "rationale": ""})
+        self.assertTrue(any("Declared market 'Zambia'" in e for e in gate.check(record)))
+        record["legal"]["jurisdiction_decisions"][-1].update(
+            jurisdiction=" zambia ", rationale="Synthetic test assessment")
+        self.assertEqual(gate.check(record), [])
+
+    def test_release_review_cannot_predate_legal_review(self):
+        record = approved_record()
+        record["review"]["date"] = "2026-11-11"
+        self.assertIn("Release review must not predate the legal review.", gate.check(record))
+        record["review"]["date"] = "2026-11-12"
+        self.assertEqual(gate.check(record), [])
+
+
 
 if __name__ == "__main__":
     unittest.main()
