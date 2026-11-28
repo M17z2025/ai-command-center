@@ -2,6 +2,9 @@
 import copy
 import importlib.util
 import json
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 import unittest
 
@@ -42,6 +45,29 @@ def approved_record():
 class ComplianceGateTests(unittest.TestCase):
     def test_complete_manifest_passes_structural_gate(self):
         self.assertEqual(gate.check(approved_record()), [])
+
+    def test_manifest_cannot_be_reused_for_another_repository(self):
+        record = approved_record()
+        self.assertEqual(gate.check(record, expected_repository="m17z2025/EXAMPLE"), [])
+        for other in ("M17z2025/another", "another/example", "", "M17z2025/REPLACE_WITH_REPOSITORY"):
+            with self.subTest(repository=other):
+                self.assertTrue(any("must match" in error for error in
+                                    gate.check(record, expected_repository=other)))
+
+    def test_cli_requires_trusted_repository_and_rejects_mismatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = Path(tmp) / "manifest.json"
+            manifest.write_text(json.dumps(approved_record()), encoding="utf-8")
+            command = [sys.executable, str(ROOT / "scripts" / "compliance_gate.py"), str(manifest)]
+            missing = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(missing.returncode, 2)
+            mismatch = subprocess.run(command + ["--expected-repository", "M17z2025/another"],
+                                      capture_output=True, text=True)
+            self.assertEqual(mismatch.returncode, 1)
+            self.assertIn("must match", mismatch.stderr)
+            match = subprocess.run(command + ["--expected-repository", "M17z2025/example"],
+                                   capture_output=True, text=True)
+            self.assertEqual(match.returncode, 0)
 
     def test_template_is_not_approved(self):
         original = json.loads((ROOT / "templates" / "PRODUCT_COMPLIANCE.json").read_text())
