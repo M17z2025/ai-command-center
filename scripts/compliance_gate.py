@@ -168,12 +168,20 @@ def check(record: object) -> list[str]:
     require(meaningful(legal.get("sector_regulator_assessment")), "legal.sector_regulator_assessment is required.")
     decisions = legal.get("jurisdiction_decisions")
     require(isinstance(decisions, list) and bool(decisions), "legal.jurisdiction_decisions must document applicable laws and exclusions.")
+    assessed_markets = set()
     if isinstance(decisions, list):
         for i, decision in enumerate(decisions):
-            require(isinstance(decision, dict) and
-                    meaningful(decision.get("jurisdiction")) and meaningful(decision.get("obligation")) and
-                    type(decision.get("applies")) is bool and meaningful(decision.get("rationale")),
-                    f"legal.jurisdiction_decisions[{i}] needs jurisdiction, obligation, applies and rationale.")
+            valid = (isinstance(decision, dict) and
+                     meaningful(decision.get("jurisdiction")) and meaningful(decision.get("obligation")) and
+                     type(decision.get("applies")) is bool and meaningful(decision.get("rationale")))
+            require(valid, f"legal.jurisdiction_decisions[{i}] needs jurisdiction, obligation, applies and rationale.")
+            if valid:
+                assessed_markets.add(decision["jurisdiction"].strip().casefold())
+    if isinstance(markets, list):
+        for market in markets:
+            if meaningful(market):
+                require(market.strip().casefold() in assessed_markets,
+                        f"Declared market {market!r} requires a valid legal jurisdiction decision using the same market label.")
 
     controls = record.get("controls")
     if not isinstance(controls, dict):
@@ -221,6 +229,9 @@ def check(record: object) -> list[str]:
     require(review.get("decision") == "approved", "review.decision must be approved.")
     require(meaningful(review.get("independent_reviewer")), "review.independent_reviewer required.")
     require(date_valid(review.get("date")), "review.date must be ISO YYYY-MM-DD.")
+    if date_valid(review.get("date")) and date_valid(legal.get("review_date")):
+        require(review["date"] >= legal["review_date"],
+                "Release review must not predate the legal review.")
     require(meaningful(review.get("release_ticket")), "review.release_ticket must identify a real release review.")
     require(independent_of_owner(project.get("accountable_owner"), review.get("independent_reviewer")),
             "Independent reviewer must differ from the product owner.")
