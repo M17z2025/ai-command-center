@@ -33,7 +33,7 @@ jobs:
       - name: Confirm unapproved example fails closed
         run: |
           status=0
-          python scripts/compliance_gate.py templates/PRODUCT_COMPLIANCE.json || status=$?
+          python scripts/compliance_gate.py templates/PRODUCT_COMPLIANCE.json --expected-repository "$GITHUB_REPOSITORY" || status=$?
           if [ "$status" -ne 1 ]; then
             echo "::error::Expected deliberate manifest rejection (exit 1), got $status"
             exit 1
