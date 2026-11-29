@@ -57,13 +57,18 @@ TRIGGERED = {
 }
 RISK = {"not_applicable", "minimal", "transparency", "high", "pending_assessment", "prohibited"}
 ROLES = {"provider", "deployer", "importer", "distributor", "product_manufacturer"}
-EMPTY = {"", "TBD", "UNKNOWN", "REVIEW_REQUIRED", "REPLACE_WITH_PRODUCT", "REPLACE_WITH_REPOSITORY"}
+EMPTY = {
+    "", "TBD", "UNKNOWN", "REVIEW_REQUIRED", "REPLACE_WITH_PRODUCT", "REPLACE_WITH_REPOSITORY",
+    "N/A", "NA", "NONE", "NULL", "PENDING", "NOT VERIFIED", "NOT APPLICABLE",
+    "NOT AVAILABLE", "-", "—", "TODO", "TBC", "REVIEW REQUIRED", "UNVERIFIED",
+    "PLACEHOLDER", "MISSING",
+}
 
 
 def meaningful(value: object) -> bool:
     if not isinstance(value, str):
         return False
-    normalized = value.strip().upper()
+    normalized = " ".join(value.split()).upper()
     return normalized not in EMPTY and not normalized.startswith("REPLACE_WITH_")
 
 
@@ -148,6 +153,9 @@ def check(record: object, *, expected_repository: str | None = None) -> list[str
             "project.markets must list the in-scope countries/markets.")
     for flag in FLAGS:
         require(type(project.get(flag)) is bool, f"project.{flag} requires a true/false decision.")
+
+    require(project.get("special_category_data") is not True or project.get("personal_data") is True,
+            "Special-category data is personal data; project.personal_data must be true.")
 
     ai = record.get("ai")
     if not isinstance(ai, dict):
