@@ -223,7 +223,9 @@ def check(record: object, *, expected_repository: str | None = None) -> list[str
     controls = record.get("controls")
     if not isinstance(controls, dict):
         return errors + ["Missing controls object."]
-    for identifier in CONTROL_IDS:
+    # Validate declared product/jurisdiction-specific controls as well as the baseline.
+    # A blocked additional control must never be silently ignored.
+    for identifier in dict.fromkeys((*CONTROL_IDS, *controls)):
         item = controls.get(identifier)
         if not isinstance(item, dict):
             errors.append(f"controls.{identifier} is missing.")
