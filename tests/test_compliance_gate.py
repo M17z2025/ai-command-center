@@ -270,5 +270,37 @@ class ComplianceGateTests(unittest.TestCase):
         self.assertTrue(any("ai.systems[1].eu_ai_act_risk" in e for e in gate.check(record)))
 
 
+    def test_generic_placeholders_cannot_attest_evidence_or_review(self):
+        for value in ("N/A", " na ", "none", "NULL", "pending", "not  verified",
+                      "not applicable", "not available", "-", "—", "TODO", "TBC",
+                      "review required", "unverified", "placeholder", "missing"):
+            with self.subTest(value=value):
+                record = approved_record()
+                record["controls"]["security_and_access"]["evidence"] = [value]
+                self.assertTrue(any("traceable evidence" in e for e in gate.check(record)))
+                record = approved_record()
+                record["review"]["independent_reviewer"] = value
+                self.assertTrue(any("independent_reviewer required" in e for e in gate.check(record)))
+                record = approved_record()
+                record["review"]["release_ticket"] = value
+                self.assertTrue(any("release_ticket" in e for e in gate.check(record)))
+        record = approved_record()
+        record["controls"]["children_code"].update(
+            state="not_applicable", rationale="Not applicable")
+        self.assertTrue(any("children_code requires a non-applicability rationale" in e
+                            for e in gate.check(record)))
+        record["controls"]["children_code"]["rationale"] = (
+            "Not applicable because the synthetic service is restricted to adults")
+        self.assertEqual(gate.check(record), [])
+
+    def test_special_category_scope_requires_personal_data(self):
+        record = approved_record()
+        record["project"].update(special_category_data=True, personal_data=False)
+        self.assertIn("Special-category data is personal data; project.personal_data must be true.",
+                      gate.check(record))
+        record["project"]["personal_data"] = True
+        self.assertEqual(gate.check(record), [])
+
+
 if __name__ == "__main__":
     unittest.main()
