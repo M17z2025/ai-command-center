@@ -302,5 +302,40 @@ class ComplianceGateTests(unittest.TestCase):
         self.assertEqual(gate.check(record), [])
 
 
+    def test_additional_product_controls_cannot_be_ignored(self):
+        identifier = "local_payment_control"
+        for state in ("blocked", "not_verified", "pending", None, []):
+            with self.subTest(state=state):
+                record = approved_record()
+                record["controls"][identifier] = {
+                    "state": state, "reviewer": "IndependentAssessor",
+                    "evidence": ["SyntheticEvidence-1"], "rationale": ""
+                }
+                self.assertTrue(any(identifier in error for error in gate.check(record)))
+        record = approved_record()
+        record["controls"][identifier] = None
+        self.assertTrue(any(identifier in error for error in gate.check(record)))
+
+    def test_additional_controls_require_same_evidence_and_review(self):
+        record = approved_record()
+        identifier = "local_payment_control"
+        item = {"state": "pass", "reviewer": "IndependentAssessor",
+                "evidence": ["SyntheticEvidence-1"], "rationale": ""}
+        record["controls"][identifier] = item
+        self.assertEqual(gate.check(record), [])
+        item["evidence"] = []
+        self.assertTrue(any(identifier + " needs traceable evidence" in e for e in gate.check(record)))
+        item["evidence"] = ["SyntheticEvidence-1"]
+        item["reviewer"] = "ProductOwner"
+        self.assertTrue(any(identifier + " reviewer must differ" in e for e in gate.check(record)))
+        item.update(state="not_applicable", reviewer="IndependentAssessor")
+        self.assertTrue(any(identifier + " requires a non-applicability rationale" in e
+                            for e in gate.check(record)))
+        item["rationale"] = "Synthetic test product does not process payments"
+        self.assertEqual(gate.check(record), [])
+        del record["controls"]["security_and_access"]
+        self.assertTrue(any("security_and_access is missing" in e for e in gate.check(record)))
+
+
 if __name__ == "__main__":
     unittest.main()
