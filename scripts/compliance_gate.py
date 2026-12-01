@@ -12,6 +12,7 @@ import json
 import pathlib
 import re
 import sys
+import unicodedata
 
 CONTROL_IDS = (
     "asset_and_vendor_inventory",
@@ -101,9 +102,22 @@ def parse_manifest(raw: str):
                       parse_constant=reject_nonfinite_constant)
 
 
+def identity_key(value: object) -> str | None:
+    if not isinstance(value, str):
+        return None
+    normalized = unicodedata.normalize("NFKC", value)
+    # Reject invisible formatting/control characters in attested identities.
+    if any(unicodedata.category(c).startswith("C") and not c.isspace()
+           for c in normalized):
+        return None
+    if not meaningful(normalized):
+        return None
+    return " ".join(normalized.split()).casefold()
+
+
 def independent_of_owner(owner: object, reviewer: object) -> bool:
-    return (meaningful(owner) and meaningful(reviewer)
-            and " ".join(owner.split()).casefold() != " ".join(reviewer.split()).casefold())
+    owner_key, reviewer_key = identity_key(owner), identity_key(reviewer)
+    return owner_key is not None and reviewer_key is not None and owner_key != reviewer_key
 
 
 def date_valid(value: object) -> bool:
