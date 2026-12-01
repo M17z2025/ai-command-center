@@ -353,5 +353,27 @@ class ComplianceGateTests(unittest.TestCase):
         self.assertTrue(any("security_and_access is missing" in e for e in gate.check(record)))
 
 
+    def test_unicode_identity_variants_cannot_self_approve(self):
+        for owner, reviewer in (("ProductOwner", "ＰroductOwner"),
+                                ("ProductOwner", "Product\u200bOwner"),
+                                ("Jos\u00e9", "Jose\u0301"),
+                                ("ProductOwner", "ＴＢＤ"),
+                                ("Product\u202eOwner", "IndependentReviewer")):
+            with self.subTest(owner=owner, reviewer=reviewer):
+                record = approved_record()
+                record["project"]["accountable_owner"] = owner
+                record["legal"]["reviewer"] = reviewer
+                record["controls"]["security_and_access"]["reviewer"] = reviewer
+                record["review"]["independent_reviewer"] = reviewer
+                errors = gate.check(record)
+                for message in ("Legal reviewer must differ", "security_and_access reviewer must differ",
+                                "Independent reviewer must differ"):
+                    self.assertTrue(any(message in e for e in errors), message)
+        record = approved_record()
+        record["project"]["accountable_owner"] = "Jos\u00e9"
+        record["legal"]["reviewer"] = "Chlo\u00e9"
+        self.assertEqual(gate.check(record), [])
+
+
 if __name__ == "__main__":
     unittest.main()
