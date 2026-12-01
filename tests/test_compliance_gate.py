@@ -158,6 +158,22 @@ class ComplianceGateTests(unittest.TestCase):
                 record["controls"][identifier]["reviewer"] = "PRODUCTOWNER"
                 self.assertIn(f"controls.{identifier} reviewer must differ from the product owner.", gate.check(record))
 
+    def test_reviewer_identity_normalizes_internal_whitespace(self):
+        for reviewer in ("Product  Owner", " product owner ", "PRODUCT\tOWNER", "Product\u00a0Owner"):
+            with self.subTest(reviewer=reviewer):
+                record = approved_record()
+                record["project"]["accountable_owner"] = "Product Owner"
+                record["legal"]["reviewer"] = reviewer
+                record["review"]["independent_reviewer"] = reviewer
+                record["controls"]["security_and_access"]["reviewer"] = reviewer
+                errors = gate.check(record)
+                self.assertIn("Legal reviewer must differ from the product owner.", errors)
+                self.assertIn("Independent reviewer must differ from the product owner.", errors)
+                self.assertIn("controls.security_and_access reviewer must differ from the product owner.", errors)
+        record = approved_record()
+        record["project"]["accountable_owner"] = "Product Owner"
+        self.assertEqual(gate.check(record), [])
+
     def test_schema_version_requires_integer_not_boolean_or_float(self):
         for version in (True, 1.0, "1"):
             with self.subTest(version=version):

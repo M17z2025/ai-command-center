@@ -103,7 +103,7 @@ def parse_manifest(raw: str):
 
 def independent_of_owner(owner: object, reviewer: object) -> bool:
     return (meaningful(owner) and meaningful(reviewer)
-            and str(owner).strip().casefold() != str(reviewer).strip().casefold())
+            and " ".join(owner.split()).casefold() != " ".join(reviewer.split()).casefold())
 
 
 def date_valid(value: object) -> bool:
