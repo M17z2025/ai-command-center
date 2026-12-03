@@ -1,0 +1,43 @@
+name: Sigma compliance gate tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-validator:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify tested commit identity
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          actual_sha=$(git rev-parse HEAD)
+          if [ "$actual_sha" != "$EXPECTED_SHA" ]; then
+            echo "::error::Checkout does not match the expected commit"
+            exit 1
+          fi
+          echo "Testing commit $actual_sha"
+      - name: Configure Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run deterministic compliance validator tests
+        run: python -m unittest discover -s tests -p 'test_compliance_gate.py' -v
+      - name: Confirm unapproved example fails closed
+        run: |
+          status=0
+          python scripts/compliance_gate.py templates/PRODUCT_COMPLIANCE.json --expected-repository "$GITHUB_REPOSITORY" || status=$?
+          if [ "$status" -ne 1 ]; then
+            echo "::error::Expected deliberate manifest rejection (exit 1), got $status"
+            exit 1
+          fi
