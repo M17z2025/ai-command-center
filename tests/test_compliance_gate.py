@@ -389,5 +389,33 @@ class ComplianceGateTests(unittest.TestCase):
         self.assertEqual(gate.check(record), [])
 
 
+
+    def test_unicode_jurisdiction_conflicts_block(self):
+        for jurisdiction, obligation in (("ＵＫ", "UK GDPR"), ("UK", "ＵＫ ＧＤＰＲ"),
+                                         ("United  Kingdom", "UK GDPR"), ("Cafe\u0301", "UK GDPR")):
+            with self.subTest(jurisdiction=jurisdiction, obligation=obligation):
+                record = approved_record()
+                first = record["legal"]["jurisdiction_decisions"][0]
+                if jurisdiction.startswith("United"):
+                    first["jurisdiction"] = "United Kingdom"
+                    record["project"]["markets"] = ["United Kingdom"]
+                elif jurisdiction.startswith("Cafe"):
+                    first["jurisdiction"] = "Café"
+                    record["project"]["markets"] = ["Café"]
+                record["legal"]["jurisdiction_decisions"].append(
+                    dict(jurisdiction=jurisdiction, obligation=obligation, applies=False,
+                         rationale="Contradictory synthetic assessment"))
+                self.assertTrue(any("conflicts with an earlier applicability decision" in e
+                                    for e in gate.check(record)))
+
+    def test_normalized_market_labels_match_without_changing_meaning(self):
+        record = approved_record()
+        record["project"]["markets"] = ["Café du Nord"]
+        record["legal"]["jurisdiction_decisions"][0]["jurisdiction"] = " Cafe\u0301  du Nord "
+        self.assertEqual(gate.check(record), [])
+        record["project"]["markets"] = ["Different Market"]
+        self.assertTrue(any("Declared market" in e for e in gate.check(record)))
+
+
 if __name__ == "__main__":
     unittest.main()
