@@ -375,5 +375,19 @@ class ComplianceGateTests(unittest.TestCase):
         self.assertEqual(gate.check(record), [])
 
 
+    def test_evidence_and_scope_reject_unicode_placeholders(self):
+        for value in ("ＴＢＤ", "\u200b", "pend\u200bing", "ＲＥＰＬＡＣＥ＿ＷＩＴＨ＿ＥＶＩＤＥＮＣＥ", "\x00"):
+            with self.subTest(value=value):
+                record = approved_record()
+                record["controls"]["security_and_access"]["evidence"] = [value]
+                self.assertTrue(any("traceable evidence" in error for error in gate.check(record)))
+                record = approved_record()
+                record["review"]["release_ticket"] = value
+                self.assertTrue(any("release_ticket" in error for error in gate.check(record)))
+        record = approved_record()
+        record["controls"]["security_and_access"]["evidence"] = ["Évidence-東京-1"]
+        self.assertEqual(gate.check(record), [])
+
+
 if __name__ == "__main__":
     unittest.main()
