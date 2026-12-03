@@ -223,8 +223,8 @@ def check(record: object, *, expected_repository: str | None = None) -> list[str
                      type(decision.get("applies")) is bool and meaningful(decision.get("rationale")))
             require(valid, f"legal.jurisdiction_decisions[{i}] needs jurisdiction, obligation, applies and rationale.")
             if valid:
-                jurisdiction = decision["jurisdiction"].strip().casefold()
-                obligation = " ".join(decision["obligation"].split()).casefold()
+                jurisdiction = identity_key(decision["jurisdiction"])
+                obligation = identity_key(decision["obligation"])
                 key = (jurisdiction, obligation)
                 applies = decision["applies"]
                 require(key not in assessed_obligations or assessed_obligations[key] == applies,
@@ -234,7 +234,7 @@ def check(record: object, *, expected_repository: str | None = None) -> list[str
     if isinstance(markets, list):
         for market in markets:
             if meaningful(market):
-                require(market.strip().casefold() in assessed_markets,
+                require(identity_key(market) in assessed_markets,
                         f"Declared market {market!r} requires a valid legal jurisdiction decision using the same market label.")
 
     controls = record.get("controls")
