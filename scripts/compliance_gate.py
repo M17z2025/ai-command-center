@@ -69,7 +69,10 @@ EMPTY = {
 def meaningful(value: object) -> bool:
     if not isinstance(value, str):
         return False
-    normalized = " ".join(value.split()).upper()
+    canonical = unicodedata.normalize("NFKC", value)
+    if any(unicodedata.category(c).startswith("C") and not c.isspace() for c in canonical):
+        return False
+    normalized = " ".join(canonical.split()).upper()
     return normalized not in EMPTY and not normalized.startswith("REPLACE_WITH_")
 
 
