@@ -9,7 +9,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / "scripts/sigma_qwen_code_pilot.sh
 
 
 class QwenPilotTests(unittest.TestCase):
-    def invoke(self, mode, reply="SIGMA_QWEN_OK", code=0, data=""):
+    def invoke(self, mode, reply="SIGMA_QWEN_OK", code=0, data="", model=None):
         with tempfile.TemporaryDirectory() as tmp:
             stub = Path(tmp) / "docker"
             log = Path(tmp) / "args"
@@ -23,7 +23,7 @@ class QwenPilotTests(unittest.TestCase):
             env = dict(os.environ, PATH=tmp + os.pathsep + os.environ["PATH"],
                        MOCK_ARGS=str(log), MOCK_REPLY=reply, MOCK_EXIT=str(code))
             result = subprocess.run(
-                ["bash", str(SCRIPT), mode], input=data, text=True,
+                ["bash", str(SCRIPT), mode] + ([model] if model else []), input=data, text=True,
                 capture_output=True, env=env, timeout=10,
             )
             return result, log.read_text().splitlines() if log.exists() else []
@@ -33,10 +33,20 @@ class QwenPilotTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), "SIGMA_QWEN_OK")
         for arg in ("--read-only", "--cap-drop", "ALL", "--max-tool-calls",
-                    "0", "--system-prompt", "180", "--approval-mode", "plan"):
+                    "0", "--system-prompt", "300", "--approval-mode", "plan", "--exclude-tools"):
             self.assertIn(arg, args)
         self.assertNotIn("--privileged", args)
         self.assertNotIn("--volume", args)
+        self.assertEqual(args[args.index("--model") + 1], "qwen3-coder:30b")
+        self.assertIn("agent", args[args.index("--exclude-tools") + 1].split(","))
+
+    def test_model_allowlist(self):
+        result, args = self.invoke("smoke", model="unapproved-model")
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(args, [])
+        result, args = self.invoke("smoke", model="sigma-worker-qwen3-16k:latest")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(args[args.index("--model") + 1], "sigma-worker-qwen3-16k:latest")
 
     def test_smoke_wrong_response_fails(self):
         result, _ = self.invoke("smoke", reply="not verified")
