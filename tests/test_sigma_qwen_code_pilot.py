@@ -1,0 +1,65 @@
+"""Offline launcher regression tests: Docker is stubbed, not real inference."""
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts/sigma_qwen_code_pilot.sh"
+
+
+class QwenPilotTests(unittest.TestCase):
+    def invoke(self, mode, reply="SIGMA_QWEN_OK", code=0, data=""):
+        with tempfile.TemporaryDirectory() as tmp:
+            stub = Path(tmp) / "docker"
+            log = Path(tmp) / "args"
+            stub.write_text(
+                '#!/bin/sh\n'
+                'printf "%s\\n" "$@" > "$MOCK_ARGS"\n'
+                'printf "%s\\n" "$MOCK_REPLY"\n'
+                'exit "$MOCK_EXIT"\n'
+            )
+            stub.chmod(0o700)
+            env = dict(os.environ, PATH=tmp + os.pathsep + os.environ["PATH"],
+                       MOCK_ARGS=str(log), MOCK_REPLY=reply, MOCK_EXIT=str(code))
+            result = subprocess.run(
+                ["bash", str(SCRIPT), mode], input=data, text=True,
+                capture_output=True, env=env, timeout=10,
+            )
+            return result, log.read_text().splitlines() if log.exists() else []
+
+    def test_smoke_exact_marker(self):
+        result, args = self.invoke("smoke")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "SIGMA_QWEN_OK")
+        for arg in ("--read-only", "--cap-drop", "ALL", "--max-tool-calls",
+                    "0", "--system-prompt", "180", "--approval-mode", "plan"):
+            self.assertIn(arg, args)
+        self.assertNotIn("--privileged", args)
+        self.assertNotIn("--volume", args)
+
+    def test_smoke_wrong_response_fails(self):
+        result, _ = self.invoke("smoke", reply="not verified")
+        self.assertNotEqual(result.returncode, 0)
+
+    def test_inference_failure_propagates(self):
+        result, _ = self.invoke("smoke", code=55)
+        self.assertEqual(result.returncode, 55)
+
+    def test_review_requires_nonempty_response(self):
+        result, _ = self.invoke("review", reply="  ", data="Review this code")
+        self.assertNotEqual(result.returncode, 0)
+
+    def test_review_requires_input(self):
+        result, args = self.invoke("review", data="")
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(args, [])
+
+    def test_version_disables_network(self):
+        result, args = self.invoke("version", reply="0.30.0")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(args[args.index("--network") + 1], "none")
+
+
+if __name__ == "__main__":
+    unittest.main()
