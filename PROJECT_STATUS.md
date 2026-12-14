@@ -1,5 +1,9 @@
 # Sigma Development Command Center Status
 
+## 14 December 2026 — Issue #158 worker outcome reliability
+**SOURCE CANDIDATE — LIVE AI-AUTHORED DELIVERY NOT YET VERIFIED.**
+The worker now returns distinct structured blockers for empty edits, agent timeouts and manifest verification timeouts before GitHub writes. The diff check includes staged edits against HEAD. Regression tests are included. This is a ChatGPT-authored repair, not proof of autonomous Qwen authorship. Qwen Code commissioning remains tracked in PR #170 and issue #135; live inference, bounded real coding task, independent review and deployment verification remain outstanding. No changes to production or provider spend.
+
 ## 30 October 2026 — Owner correction: Mitz PA merges into Sigma
 **SOURCE/OWNERSHIP CONSOLIDATED; LIVE PERSONAL ACTIONS NOT COMMISSIONED.**
 Mitz PA/Jarvis personal intelligence, owner tasks, project memory, approvals,
