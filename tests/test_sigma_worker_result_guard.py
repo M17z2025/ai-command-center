@@ -26,7 +26,7 @@ class WorkerResultGuardTests(unittest.TestCase):
             "issue_number": 158,
             "objective": "Repair a reproduced defect",
         }
-        self.run = self.mock("_run", return_value=subprocess.CompletedProcess([], 0, "", ""))
+        self.run_command = self.mock("_run", return_value=subprocess.CompletedProcess([], 0, "", ""))
         self.mock("_git_env", return_value=({}, Path(self.tmp.name) / "unused"))
         self.mock("repository_context", return_value="bounded test context")
         self.agent = self.mock("_open_hands_edit", return_value={"status": "FINISHED", "events": 3})
@@ -40,7 +40,7 @@ class WorkerResultGuardTests(unittest.TestCase):
         return p.start()
 
     def assert_no_git_writes(self):
-        for call in self.run.call_args_list:
+        for call in self.run_command.call_args_list:
             args = call.args[0]
             self.assertFalse(args[:2] in (["git", "add"], ["git", "commit"], ["git", "push"]))
         self.pr.assert_not_called()
@@ -68,7 +68,7 @@ class WorkerResultGuardTests(unittest.TestCase):
             if args[0] == "bash":
                 raise subprocess.TimeoutExpired(args, 1)
             return subprocess.CompletedProcess(args, 0, "", "")
-        self.run.side_effect = fake_run
+        self.run_command.side_effect = fake_run
         result = worker.run_mission(self.payload)
         self.assertEqual(result["status"], "BLOCKED")
         self.assertIn("failure_kind=verification_timeout", result["evidence"])
@@ -82,7 +82,7 @@ class WorkerResultGuardTests(unittest.TestCase):
                 self.assertEqual(args, ["git", "diff", "--check", "HEAD"])
                 return subprocess.CompletedProcess(args, 2, "", "trailing whitespace")
             return subprocess.CompletedProcess(args, 0, "", "")
-        self.run.side_effect = fake_run
+        self.run_command.side_effect = fake_run
         result = worker.run_mission(self.payload)
         self.assertEqual(result["status"], "BLOCKED")
         self.verify.assert_not_called()
