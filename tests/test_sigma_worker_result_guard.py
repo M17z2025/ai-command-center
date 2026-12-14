@@ -45,6 +45,16 @@ class WorkerResultGuardTests(unittest.TestCase):
             self.assertFalse(args[:2] in (["git", "add"], ["git", "commit"], ["git", "push"]))
         self.pr.assert_not_called()
 
+    def test_invalid_mission_id_rejected_before_workspace_operations(self):
+        for value in ("nested/child", "../other", ".git-askpass.sh",
+                      "a b", "a\\b", "a" * 129):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(worker.WorkerError, "Invalid mission_id"):
+                    worker.run_mission(dict(self.payload, mission_id=value))
+        self.run_command.assert_not_called()
+        self.agent.assert_not_called()
+        self.assert_no_git_writes()
+
     def test_repair_rejects_protected_and_invalid_branches_before_checkout(self):
         for branch in ("main", "master", "release/production", "sigma/../main",
                        "sigma/foo..bar", "sigma/foo.", "sigma/foo.LOCK",
