@@ -1,5 +1,7 @@
 """Regression coverage of the Qwen text-edit bridge without remote inference."""
 import json
+import os
+import stat
 from pathlib import Path
 import subprocess
 import tempfile
@@ -82,6 +84,24 @@ class QwenEditTests(unittest.TestCase):
         with self.assertRaisesRegex(EditRejected, "exactly once"):
             propose_edit(self.root, "scripts/example.py", self.old, "Change",
                          generate=self.replacement("pass"), apply=True)
+
+    def test_reject_hardlinked_file_before_generation(self):
+        outside = self.root / "outside.py"
+        os.link(self.path, outside)
+        with self.assertRaisesRegex(EditRejected, "unshared"):
+            propose_edit(self.root, "scripts/example.py", self.old, "Change",
+                         generate=lambda _: self.fail("Model must not be called"), apply=True)
+        self.assertEqual(outside.read_text(), self.old)
+
+    def test_atomic_apply_preserves_mode_and_replaces_inode(self):
+        self.path.chmod(0o644)
+        before = self.path.stat()
+        propose_edit(self.root, "scripts/example.py", self.old, "Return two",
+                     generate=self.replacement(self.old.replace("1", "2")), apply=True)
+        after = self.path.stat()
+        self.assertNotEqual(before.st_ino, after.st_ino)
+        self.assertEqual(stat.S_IMODE(after.st_mode), stat.S_IMODE(before.st_mode))
+        self.assertEqual(list(self.path.parent.glob(".sigma-edit-*")), [])
 
     def test_reject_concurrent_change(self):
         def changed(_):
