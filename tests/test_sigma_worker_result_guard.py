@@ -62,6 +62,15 @@ class WorkerResultGuardTests(unittest.TestCase):
         self.verify.assert_not_called()
         self.assert_no_git_writes()
 
+    def test_agent_subprocess_timeout_is_blocked(self):
+        self.agent.side_effect = subprocess.TimeoutExpired('cmd', 1)
+        result = worker.run_mission(self.payload)
+        self.assertEqual(result['status'], 'BLOCKED')
+        self.assertIn('failure_kind=agent_timeout', result['evidence'])
+        self.paths.assert_not_called()
+        self.verify.assert_not_called()
+        self.assert_no_git_writes()
+
     def test_manifest_timeout_does_not_push(self):
         self.paths.return_value = (("src/app.py",), ())
         def fake_run(args, **kwargs):
