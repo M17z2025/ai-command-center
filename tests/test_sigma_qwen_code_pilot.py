@@ -33,12 +33,15 @@ class QwenPilotTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), "SIGMA_QWEN_OK")
         for arg in ("--read-only", "--cap-drop", "ALL", "--max-tool-calls",
-                    "0", "--system-prompt", "300", "--approval-mode", "plan", "--exclude-tools"):
+                    "0", "--system-prompt", "300", "--approval-mode", "default", "--exclude-tools"):
             self.assertIn(arg, args)
         self.assertNotIn("--privileged", args)
         self.assertNotIn("--volume", args)
         self.assertEqual(args[args.index("--model") + 1], "qwen3-coder:30b")
-        self.assertIn("agent", args[args.index("--exclude-tools") + 1].split(","))
+        excluded = args[args.index("--exclude-tools") + 1:args.index("--system-prompt")]
+        for tool in ("agent", "shell", "write_file", "read_file", "execute", "web_fetch", "tool_call"):
+            self.assertIn(tool, excluded)
+        self.assertEqual(args[args.index("--max-tool-calls") + 1], "0")
 
     def test_model_allowlist(self):
         result, args = self.invoke("smoke", model="unapproved-model")
