@@ -45,6 +45,33 @@ class WorkerResultGuardTests(unittest.TestCase):
             self.assertFalse(args[:2] in (["git", "add"], ["git", "commit"], ["git", "push"]))
         self.pr.assert_not_called()
 
+    def test_repair_rejects_protected_and_invalid_branches_before_checkout(self):
+        for branch in ("main", "master", "release/production", "sigma/../main",
+                       "sigma/foo..bar", "sigma/foo.", "sigma/foo.LOCK",
+                       "sigma/foo/bar", "sigma/-bad", "sigma/" + "a" * 102):
+            with self.subTest(branch=branch):
+                payload = dict(self.payload, existing_branch=branch,
+                               pull_request_url="https://github.com/M17z2025/ai-command-center/pull/171")
+                with self.assertRaisesRegex(worker.WorkerError, "Invalid repair branch"):
+                    worker.run_mission(payload)
+        self.run_command.assert_not_called()
+        self.agent.assert_not_called()
+        self.assert_no_git_writes()
+
+    def test_repair_requires_both_branch_and_pull_request(self):
+        for data in ({"existing_branch": "sigma/issue-158"}, {"pull_request_url": "https://github.com/M17z2025/ai-command-center/pull/171"}):
+            with self.subTest(data=data):
+                with self.assertRaisesRegex(worker.WorkerError, "must be supplied together"):
+                    worker.run_mission(dict(self.payload, **data))
+        self.run_command.assert_not_called()
+        self.agent.assert_not_called()
+
+    def test_repair_branch_validator_accepts_existing_sigma_branch(self):
+        for branch in ("sigma/issue-158-abc123", "sigma/158-worker-result-guard"):
+            worker._validate_repair_branch(branch)
+        with self.assertRaises(worker.WorkerError):
+            worker._validate_repair_branch("sigma/valid\n")
+
     def test_empty_edit_is_explicitly_blocked_before_verification(self):
         result = worker.run_mission(self.payload)
         self.assertEqual(result["status"], "BLOCKED")
