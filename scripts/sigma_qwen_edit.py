@@ -10,6 +10,9 @@ from __future__ import annotations
 import argparse
 import difflib
 import json
+import os
+import stat
+import tempfile
 from pathlib import Path
 import re
 import subprocess
@@ -48,7 +51,10 @@ def _target(root: Path, relative: str) -> Path:
     _git(root, "ls-files", "--error-unmatch", "--", relative)
     if _git(root, "status", "--porcelain", "--", relative):
         raise EditRejected("Target already contains uncommitted changes")
-    if target.stat().st_size > MAX_FILE_BYTES:
+    metadata = target.stat()
+    if not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1:
+        raise EditRejected("Target must be an unshared regular file")
+    if metadata.st_size > MAX_FILE_BYTES:
         raise EditRejected("Target exceeds file-size limit")
     return target
 
@@ -91,6 +97,7 @@ def propose_edit(
 ) -> str:
     root = workspace.resolve()
     target = _target(root, relative)
+    original_stat = target.stat()
     original_bytes = target.read_bytes()
     original = original_bytes.decode("utf-8")
     if not old.strip() or original.count(old) != 1:
@@ -114,7 +121,9 @@ def propose_edit(
         compile(updated, relative, "exec")
     except SyntaxError as exc:
         raise EditRejected("Proposed Python source is syntactically invalid") from exc
-    if _target(root, relative) != target or target.read_bytes() != original_bytes:
+    if (_target(root, relative) != target or target.read_bytes() != original_bytes
+            or (target.stat().st_dev, target.stat().st_ino, target.stat().st_mode, target.stat().st_mtime_ns)
+            != (original_stat.st_dev, original_stat.st_ino, original_stat.st_mode, original_stat.st_mtime_ns)):
         raise EditRejected("Target changed during inference")
     diff = "".join(difflib.unified_diff(
         original.splitlines(keepends=True), updated.splitlines(keepends=True),
@@ -124,7 +133,21 @@ def propose_edit(
         raise EditRejected("Model produced no diff")
     if apply:
         # Only the trusted caller can select this flag. No model output is executed.
-        target.write_bytes(updated.encode("utf-8"))
+        # Replace atomically rather than mutating a possibly shared inode.
+        fd, temporary = tempfile.mkstemp(prefix=".sigma-edit-", dir=target.parent)
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                os.fchmod(stream.fileno(), stat.S_IMODE(original_stat.st_mode) & 0o777)
+                stream.write(updated.encode("utf-8"))
+                stream.flush()
+                os.fsync(stream.fileno())
+            if (_target(root, relative) != target or target.read_bytes() != original_bytes
+                    or target.stat().st_ino != original_stat.st_ino
+                    or target.stat().st_dev != original_stat.st_dev):
+                raise EditRejected("Target changed before application")
+            os.replace(temporary, target)
+        finally:
+            Path(temporary).unlink(missing_ok=True)
     return diff
 
 
