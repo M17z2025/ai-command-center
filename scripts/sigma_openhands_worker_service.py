@@ -65,6 +65,23 @@ def _branch_name(issue_number: int | None, mission_id: str) -> str:
     return BRANCH_RE.sub("-", branch).strip("-/")
 
 
+def _validate_repair_branch(branch: str) -> None:
+    if not re.fullmatch(r'sigma/[a-zA-Z0-9][a-zA-Z0-9._-]{0,100}', branch):
+        raise WorkerError('Invalid repair branch')
+
+    # Check for consecutive dots
+    if '..' in branch:
+        raise WorkerError('Invalid repair branch')
+
+    # Check for trailing dot
+    if branch.endswith('.'):
+        raise WorkerError('Invalid repair branch')
+
+    # Check for case-insensitive .lock suffix
+    if branch.lower().endswith('.lock'):
+        raise WorkerError('Invalid repair branch')
+
+
 def _git_env() -> tuple[dict[str, str], Path]:
     token = os.getenv("SIGMA_GITHUB_TOKEN", "")
     if not token:
@@ -330,7 +347,11 @@ def run_mission(payload: dict[str, Any]) -> dict[str, Any]:
     issue_number = payload.get("issue_number")
     existing_branch = str(payload.get("existing_branch") or "").strip()
     existing_pr = str(payload.get("pull_request_url") or "").strip()
+    if bool(existing_branch) != bool(existing_pr):
+        raise WorkerError("Repair branch and pull request must be supplied together")
     repair_mode = bool(existing_branch and existing_pr)
+    if repair_mode:
+        _validate_repair_branch(existing_branch)
     branch = (
         existing_branch
         if repair_mode
