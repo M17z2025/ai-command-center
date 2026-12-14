@@ -16,7 +16,7 @@ case "$mode" in
       --entrypoint qwen "$image" --version
     ;;
   smoke)
-    prompt='Reply with only SIGMA_QWEN_OK. /no_think'
+    prompt='Reply with only SIGMA_QWEN_OK.'
     ;;
   review)
     # Supply only curated, non-secret input; do not mount a repository.
@@ -36,9 +36,14 @@ output=$(docker run --rm --network sigma-stack_sigma-private \
   -w /tmp --entrypoint qwen "$image" \
   --auth-type openai --openai-base-url http://ollama:11434/v1 \
   --openai-api-key ollama --model "$model" \
-  --approval-mode plan --max-tool-calls 0 --max-wall-time 300 \
-  --exclude-tools agent,shell,write,edit,enter_plan_mode,exit_plan_mode,todo_write \
-  --system-prompt "You are a concise software reviewer. Reply in plain text. Do not call tools. /no_think" \
+  --approval-mode default --max-tool-calls 0 --max-wall-time 300 \
+  --exclude-tools agent shell write edit run_shell_command write_file replace \
+    enter_plan_mode exit_plan_mode todo_write tool_search tool_call web_fetch \
+    get_goal update_goal read_mcp_resource list_agents task_stop send_message \
+    skill read_file manage_memory search_memory zoom_image grep_search \
+    report_findings enter_worktree exit_worktree record_artifact cron_create \
+    cron_list cron_delete loop_wakeup glob execute \
+  --system-prompt "Return the requested code or review using only the supplied text. No tools exist in this session." \
   --output-format text -p "$prompt")
 if [[ "$mode" == smoke && "$output" != SIGMA_QWEN_OK ]]; then
   echo "Qwen Code smoke test failed: unexpected response" >&2
