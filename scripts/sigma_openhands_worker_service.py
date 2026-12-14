@@ -344,6 +344,8 @@ def run_mission(payload: dict[str, Any]) -> dict[str, Any]:
     mission_id = str(payload.get("mission_id", "")).strip()
     if not mission_id:
         raise WorkerError("mission_id is required")
+    if not re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", mission_id):
+        raise WorkerError("Invalid mission_id")
     issue_number = payload.get("issue_number")
     existing_branch = str(payload.get("existing_branch") or "").strip()
     existing_pr = str(payload.get("pull_request_url") or "").strip()
