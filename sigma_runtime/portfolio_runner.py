@@ -591,27 +591,33 @@ _PR_ISSUE_RE = re.compile(
 
 
 def _explicit_blockers(title: str, body: str) -> list[str]:
-    """Only explicit blockers, not words in requirements or failure examples.
+    """Identify explicit blockers without treating failure vocabulary as a gate.
 
-    An issue asking for a structured BLOCKED result is still code-ready.
-    Labels such as blocked-owner continue to override this helper separately.
+    Preserve structured Markdown declarations and explicit owner/external gates.
+    Labels such as blocked-owner still take precedence independently.
     """
     found: list[str] = []
-    if re.search(r"\[(?:blocked|blocked-owner|blocked-external|owner-gated)\]", title, re.I):
+    if re.search(r"\[(?:blocked(?:[-:]owner|[-:]external)?|owner[- ]gated|external[- ]gated)\]", title, re.I):
         found.append("blocked title tag")
     for raw_line in body.splitlines():
-        line = re.sub(r"^[\s>*-]+", "", raw_line).strip()
-        lowered = line.lower()
+        # Issues commonly use **Status:**, __Blocker:__, and task lists.
+        line = re.sub(r"^[\s>*#-]+", "", raw_line).strip()
+        line = re.sub(r"^\[[ xX]\]\s*", "", line)
+        lowered = re.sub(r"\*\*|__|`", "", line).strip().lower()
         if re.match(r"^(?:status|state)\s*:\s*(?:blocked|owner[- ]gated|external[- ]gated)\b", lowered):
             found.append("blocked status")
             continue
-        if re.match(
-            r"^(?:blockers?|blocked by|owner action|credential required|secret required|awaiting legal|external approval)\s*[:\-]",
+        declaration = re.match(
+            r"^(?:blockers?|blocked by|owner action|credential required|secret required|awaiting legal|external approval)\s*(?::|[-–—])\s*(.*)$",
             lowered,
-        ):
-            detail = line.split(":", 1)[-1].strip(" *").lower() if ":" in line else line
+        )
+        if declaration:
+            detail = declaration.group(1).strip(" *.").lower()
             if detail not in {"none", "n/a", "resolved", "no blockers"}:
                 found.append("explicit blocker")
+            continue
+        if re.match(r"^(?:owner action required|awaiting (?:owner|external|legal) approval|credentials? required|secrets? required)\s*(?:[.!]?$|[:–—-])", lowered):
+            found.append("explicit approval or credential gate")
     return found
 
 
