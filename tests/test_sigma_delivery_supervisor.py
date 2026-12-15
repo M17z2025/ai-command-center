@@ -223,7 +223,7 @@ class DeliverySupervisorTests(unittest.TestCase):
                 if kwargs["requested_by"] == "sigma-security-gatekeeper":
                     result.pop("final_output")
                 return result
-        github = FakeGitHub([[{"id": 1, "status": "completed", "conclusion": "success"}]])
+        github = FakeGitHub([[{"id": 1, "head_sha": "head123", "status": "completed", "conclusion": "success"}]])
         delivery = DeliverySupervisor(github, FakeWorker(), MissingSecurityVerdict(), poll_seconds=0)
         result = delivery.finish(repository="owner/repo", issue_number=7,
             mission_id="mission-1", objective="Fix feature", issue_body="Acceptance criteria",
@@ -236,7 +236,7 @@ class DeliverySupervisorTests(unittest.TestCase):
         class MissingPatch(FakeGitHub):
             def pull_request_files(self, repository, number):
                 return [{"filename": "sigma_runtime/example.py", "patch": None}]
-        github = MissingPatch([[{"id": 1, "status": "completed", "conclusion": "success"}]])
+        github = MissingPatch([[{"id": 1, "head_sha": "head123", "status": "completed", "conclusion": "success"}]])
         reviewer = FakeOrchestrator()
         delivery = DeliverySupervisor(github, FakeWorker(), reviewer, poll_seconds=0)
         result = delivery.finish(repository="owner/repo", issue_number=7,
