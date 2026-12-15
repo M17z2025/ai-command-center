@@ -60,3 +60,29 @@ class ExplicitBlockerTests(TestCase):
             item = _work_item("owner/repo", self.issue("Implement", labels=()))
         self.assertFalse(item.executable)
         self.assertEqual(item.state, "NOT_CODE_READY")
+
+    def test_markdown_formatted_blockers_are_not_bypassed(self):
+        for body in (
+            "**Status:** BLOCKED — awaiting credentials",
+            "__State:__ owner-gated",
+            "- [ ] **Blocker:** external approval required",
+            "### **Status:** external-gated",
+            "> **Owner action required**",
+            "Awaiting owner approval.",
+            "External approval — pending",
+        ):
+            with self.subTest(body=body):
+                item = _work_item("owner/repo", self.issue(body))
+                self.assertFalse(item.executable)
+                self.assertEqual(item.state, "BLOCKED_EXTERNAL")
+
+    def test_formatted_resolved_blocker_is_not_a_gate(self):
+        for body in ("**Blockers:** none", "__Blocker:__ resolved.", "Blocker — n/a"):
+            with self.subTest(body=body):
+                self.assertTrue(_work_item("owner/repo", self.issue(body)).executable)
+
+    def test_external_and_colon_title_tags_block(self):
+        for marker in ("[external-gated]", "[blocked:owner]", "[blocked:external]"):
+            with self.subTest(marker=marker):
+                item = _work_item("owner/repo", self.issue("Implement", title=marker + " Needs approval"))
+                self.assertFalse(item.executable)
