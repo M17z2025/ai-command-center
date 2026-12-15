@@ -87,6 +87,33 @@ class DeliveryResult:
         }
 
 
+def _review_passed(result: dict[str, Any], head_sha: str, gate: str) -> bool:
+    """Mission completion is not an independent release verdict.
+
+    Only an explicit, unambiguous verdict for the exact reviewed head and
+    correct gate may advance the lifecycle. Other review output fails closed.
+    The review mission must still be executed by the independent assurance
+    roles; this is a necessary evidence check, not an identity attestation.
+    """
+    if result.get("status") != "COMPLETE" or not str(result.get("id") or "").strip():
+        return False
+    raw = result.get("final_output")
+    if not isinstance(raw, str) or len(raw) > 4096:
+        return False
+    try:
+        def unique_pairs(pairs):
+            data = {}
+            for key, value in pairs:
+                if key in data:
+                    raise ValueError("Duplicate review field")
+                data[key] = value
+            return data
+        verdict = json.loads(raw, object_pairs_hook=unique_pairs)
+    except ValueError:
+        return False
+    return verdict == {"verdict": "PASS", "head_sha": head_sha, "gate": gate}
+
+
 class DeliverySupervisor:
     """Drive one worker PR to a valid repository terminal state."""
 
@@ -225,14 +252,41 @@ class DeliverySupervisor:
                     blocker=f"Unsupported PR state: {assessment.state}",
                 )
 
-            evidence = self._review_evidence(repository, assessment)
+            try:
+                evidence = self._review_evidence(repository, assessment)
+            except ValueError as exc:
+                return DeliveryResult(
+                    state="REVIEW_BLOCKED",
+                    pull_request_url=pull_request_url,
+                    pull_number=assessment.pull_number,
+                    head_sha=assessment.head_sha,
+                    repair_attempts=repairs,
+                    blocker=str(exc),
+                )
+            evidence.append({
+                "id": "issue-requirements",
+                "source": f"github:{repository}#issue-{issue_number}",
+                "content": json.dumps({"objective": objective, "issue_body": issue_body},
+                                      ensure_ascii=False),
+            })
+            if len(evidence[-1]["content"]) > 12000:
+                return DeliveryResult(
+                    state="REVIEW_BLOCKED",
+                    pull_request_url=pull_request_url,
+                    pull_number=assessment.pull_number,
+                    head_sha=assessment.head_sha,
+                    repair_attempts=repairs,
+                    blocker="Issue requirements exceed bounded review evidence.",
+                )
             review = self.orchestrator.run(
                 (
                     "Independently review this exact-head pull request as Sigma's "
                     "code/evidence critic. Determine whether the implementation "
                     "satisfies the issue, repository contract, tests and stated "
                     "acceptance criteria. Treat supplied GitHub evidence as authoritative. "
-                    "Return PASS only when material implementation concerns are resolved."
+                    "Return a final JSON object only, with verdict PASS or FAIL, "
+                    f"head_sha {assessment.head_sha}, and gate code. "
+                    "PASS requires complete evidence and no material concerns."
                 ),
                 evidence=evidence,
                 requested_by="sigma-delivery-supervisor",
@@ -240,7 +294,7 @@ class DeliverySupervisor:
             )
             review_status = str(review.get("status") or "")
             review_id = str(review.get("id") or "")
-            if review_status != "COMPLETE":
+            if not _review_passed(review, assessment.head_sha, "code"):
                 return DeliveryResult(
                     state="REVIEW_BLOCKED",
                     pull_request_url=pull_request_url,
@@ -248,7 +302,7 @@ class DeliverySupervisor:
                     head_sha=assessment.head_sha,
                     repair_attempts=repairs,
                     review_mission_id=review_id,
-                    blocker=f"Independent code/evidence review status: {review_status}",
+                    blocker=f"Independent exact-head code verdict missing or not PASS (mission status: {review_status}).",
                 )
 
             security = self.orchestrator.run(
@@ -258,7 +312,9 @@ class DeliverySupervisor:
                     "boundaries, secrets, dependency/supply-chain risk, authorization, "
                     "data isolation, infrastructure and AI-agent controls using only "
                     "the supplied repository evidence. Missing required evidence must "
-                    "fail closed rather than be assumed."
+                    "fail closed rather than be assumed. Return a final JSON object only, "
+                    f"with verdict PASS or FAIL, head_sha {assessment.head_sha}, "
+                    "and gate security. PASS requires all applicable mandatory evidence."
                 ),
                 evidence=evidence,
                 requested_by="sigma-security-gatekeeper",
@@ -266,7 +322,7 @@ class DeliverySupervisor:
             )
             security_status = str(security.get("status") or "")
             security_id = str(security.get("id") or "")
-            if security_status != "COMPLETE":
+            if not _review_passed(security, assessment.head_sha, "security") or security_id == review_id:
                 return DeliveryResult(
                     state="SECURITY_BLOCKED",
                     pull_request_url=pull_request_url,
@@ -275,7 +331,7 @@ class DeliverySupervisor:
                     repair_attempts=repairs,
                     review_mission_id=review_id,
                     security_mission_id=security_id,
-                    blocker=f"Independent security review status: {security_status}",
+                    blocker=f"Independent exact-head security verdict missing or not PASS (mission status: {security_status}).",
                 )
 
             if not self.github.allow_write:
@@ -416,36 +472,42 @@ class DeliverySupervisor:
         assessment: PullRequestAssessment,
     ) -> list[dict[str, Any]]:
         files = self.github.pull_request_files(repository, assessment.pull_number)
+        if not files or len(files) > 100:
+            raise ValueError("Missing or oversized changed-file review evidence.")
         compact_files = []
-        for item in files[:100]:
+        for item in files:
+            patch = item.get("patch")
+            if not isinstance(patch, str) or not patch.strip() or len(patch) > 12000:
+                raise ValueError("Missing or oversized changed-file patch; independent review required.")
             compact_files.append(
                 {
                     "filename": item.get("filename"),
                     "status": item.get("status"),
                     "additions": item.get("additions"),
                     "deletions": item.get("deletions"),
-                    "patch": str(item.get("patch") or "")[:12000],
+                    "patch": patch,
                 }
             )
+        file_evidence = json.dumps(
+            {"head_sha": assessment.head_sha, "files": compact_files},
+            ensure_ascii=False,
+        )
+        ci_evidence = json.dumps(list(assessment.workflow_runs), ensure_ascii=False, default=str)
+        if len(file_evidence) > 50000 or len(ci_evidence) > 30000:
+            raise ValueError("Review evidence exceeds bounds; do not truncate evidence for release.")
+        current = self.github.pull_request(repository, assessment.pull_number)
+        current_head = str((current.get("head") or {}).get("sha") or current.get("head_sha") or "")
+        if current_head != assessment.head_sha:
+            raise ValueError("PR head changed while collecting review evidence.")
         return [
             {
                 "id": "pull-request",
                 "source": f"github:{repository}#pull-{assessment.pull_number}",
-                "content": json.dumps(
-                    {
-                        "head_sha": assessment.head_sha,
-                        "files": compact_files,
-                    },
-                    ensure_ascii=False,
-                )[:50000],
+                "content": file_evidence,
             },
             {
                 "id": "exact-head-ci",
                 "source": f"github-actions:{repository}@{assessment.head_sha}",
-                "content": json.dumps(
-                    list(assessment.workflow_runs),
-                    ensure_ascii=False,
-                    default=str,
-                )[:30000],
+                "content": ci_evidence,
             },
         ]
