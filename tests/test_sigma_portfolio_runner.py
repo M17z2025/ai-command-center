@@ -17,6 +17,12 @@ from sigma_runtime.portfolio_runner import (
 
 class FakeOrchestrator:
     def run(self, prompt, **kwargs):
+        requested = kwargs.get("requested_by")
+        gate = {"sigma-delivery-supervisor": "code",
+                "sigma-security-gatekeeper": "security"}.get(requested)
+        if gate:
+            return {"id": f"review-{gate}", "status": "COMPLETE", "prompt": prompt,
+                    "final_output": json.dumps({"verdict": "PASS", "head_sha": "abc123", "gate": gate})}
         return {"id": "mission-1", "status": "COMPLETE", "prompt": prompt}
 
 
