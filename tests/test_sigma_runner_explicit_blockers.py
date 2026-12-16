@@ -86,3 +86,28 @@ class ExplicitBlockerTests(TestCase):
             with self.subTest(marker=marker):
                 item = _work_item("owner/repo", self.issue("Implement", title=marker + " Needs approval"))
                 self.assertFalse(item.executable)
+
+    def test_approval_words_cannot_substitute_for_ready_label(self):
+        # Adversarial review claimed title/body markers could bypass the label.
+        with patch.dict("os.environ", {"SIGMA_RUNNER_REQUIRE_READY_LABEL": "1"}):
+            for marker in ("[approved]", "[ready]", "[sig-approved]"):
+                with self.subTest(marker=marker):
+                    for title, body in ((marker + " Implement", "Edit code"),
+                                        ("Implement", marker + " Edit code")):
+                        item = _work_item("owner/repo", self.issue(body, labels=(), title=title))
+                        self.assertFalse(item.executable)
+                        self.assertEqual(item.state, "NOT_CODE_READY")
+
+    def test_blocked_labels_override_ready_label_without_blocking_text(self):
+        with patch.dict("os.environ", {"SIGMA_RUNNER_REQUIRE_READY_LABEL": "1"}):
+            for label, expected in (
+                ("blocked-owner", "BLOCKED_OWNER"),
+                ("blocked:owner", "BLOCKED_OWNER"),
+                ("blocked-external", "BLOCKED_EXTERNAL"),
+                ("blocked:external", "BLOCKED_EXTERNAL"),
+            ):
+                with self.subTest(label=label):
+                    for labels in ((label,), (label, "sigma:ready-for-code")):
+                        item = _work_item("owner/repo", self.issue("Implement feature", labels=labels))
+                        self.assertFalse(item.executable)
+                        self.assertEqual(item.state, expected)
