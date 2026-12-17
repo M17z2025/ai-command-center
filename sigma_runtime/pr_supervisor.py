@@ -69,7 +69,12 @@ class PullRequestSupervisor:
         if not head_sha:
             raise ValueError("Pull request has no head SHA")
 
-        runs = tuple(self.github.workflow_runs_for_head(repository, head_sha))
+        # A successful run for another commit, or a run without a head
+        # identifier, cannot establish verification of this PR.
+        runs = tuple(
+            run for run in self.github.workflow_runs_for_head(repository, head_sha)
+            if run.get("head_sha") == head_sha
+        )
         if not runs:
             return PullRequestAssessment(
                 state="CI_PENDING",
@@ -109,6 +114,16 @@ class PullRequestSupervisor:
                 workflow_runs=runs,
                 failed_runs=failed,
                 next_gate="diagnose failed exact-head CI and dispatch bounded repair",
+            )
+
+        if not any(str(run.get("conclusion", "")).lower() == "success" for run in runs):
+            return PullRequestAssessment(
+                state="CI_PENDING",
+                repository=repository,
+                pull_number=number,
+                head_sha=head_sha,
+                workflow_runs=runs,
+                next_gate="at least one successful exact-head workflow is required",
             )
 
         return PullRequestAssessment(

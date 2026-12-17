@@ -17,6 +17,12 @@ from sigma_runtime.portfolio_runner import (
 
 class FakeOrchestrator:
     def run(self, prompt, **kwargs):
+        requested = kwargs.get("requested_by")
+        gate = {"sigma-delivery-supervisor": "code",
+                "sigma-security-gatekeeper": "security"}.get(requested)
+        if gate:
+            return {"id": f"review-{gate}", "status": "COMPLETE", "prompt": prompt,
+                    "final_output": json.dumps({"verdict": "PASS", "head_sha": "abc123", "gate": gate})}
         return {"id": "mission-1", "status": "COMPLETE", "prompt": prompt}
 
 
@@ -62,6 +68,24 @@ class FakeWorker:
 
 
 class PortfolioRunnerTests(unittest.TestCase):
+    def test_store_connection_closes_after_commit_and_rollback(self):
+        import sqlite3
+        with tempfile.TemporaryDirectory() as tmp:
+            store = RunnerStore(Path(tmp) / "runner.db")
+            with store._connect() as conn:
+                conn.execute("CREATE TABLE closure_probe (value INTEGER)")
+                conn.execute("INSERT INTO closure_probe VALUES (1)")
+            with self.assertRaises(sqlite3.ProgrammingError):
+                conn.execute("SELECT 1")
+            with self.assertRaises(ValueError):
+                with store._connect() as failed:
+                    failed.execute("INSERT INTO closure_probe VALUES (2)")
+                    raise ValueError("rollback")
+            with self.assertRaises(sqlite3.ProgrammingError):
+                failed.execute("SELECT 1")
+            with store._connect() as check:
+                self.assertEqual([row[0] for row in check.execute("SELECT value FROM closure_probe")], [1])
+
     def test_read_only_client_refuses_write_before_network(self):
         client = GitHubClient(token=None, allow_write=False)
         with self.assertRaises(PermissionError):

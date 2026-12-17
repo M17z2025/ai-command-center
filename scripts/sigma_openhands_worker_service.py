@@ -65,6 +65,23 @@ def _branch_name(issue_number: int | None, mission_id: str) -> str:
     return BRANCH_RE.sub("-", branch).strip("-/")
 
 
+def _validate_repair_branch(branch: str) -> None:
+    if not re.fullmatch(r'sigma/[a-zA-Z0-9][a-zA-Z0-9._-]{0,100}', branch):
+        raise WorkerError('Invalid repair branch')
+
+    # Check for consecutive dots
+    if '..' in branch:
+        raise WorkerError('Invalid repair branch')
+
+    # Check for trailing dot
+    if branch.endswith('.'):
+        raise WorkerError('Invalid repair branch')
+
+    # Check for case-insensitive .lock suffix
+    if branch.lower().endswith('.lock'):
+        raise WorkerError('Invalid repair branch')
+
+
 def _git_env() -> tuple[dict[str, str], Path]:
     token = os.getenv("SIGMA_GITHUB_TOKEN", "")
     if not token:
@@ -327,10 +344,16 @@ def run_mission(payload: dict[str, Any]) -> dict[str, Any]:
     mission_id = str(payload.get("mission_id", "")).strip()
     if not mission_id:
         raise WorkerError("mission_id is required")
+    if not re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", mission_id):
+        raise WorkerError("Invalid mission_id")
     issue_number = payload.get("issue_number")
     existing_branch = str(payload.get("existing_branch") or "").strip()
     existing_pr = str(payload.get("pull_request_url") or "").strip()
+    if bool(existing_branch) != bool(existing_pr):
+        raise WorkerError("Repair branch and pull request must be supplied together")
     repair_mode = bool(existing_branch and existing_pr)
+    if repair_mode:
+        _validate_repair_branch(existing_branch)
     branch = (
         existing_branch
         if repair_mode
@@ -368,13 +391,42 @@ def run_mission(payload: dict[str, Any]) -> dict[str, Any]:
             )
 
     locked_context = repository_context(workspace)
-    agent_result = _open_hands_edit(
-        workspace,
-        _mission_prompt(payload, locked_context),
-        mission_id,
-    )
+    try:
+        agent_result = _open_hands_edit(
+            workspace,
+            _mission_prompt(payload, locked_context),
+            mission_id,
+        )
+    except (TimeoutError, subprocess.TimeoutExpired):
+        return {
+            "status": "BLOCKED",
+            "mission_id": mission_id,
+            "branch": branch,
+            "pull_request_url": existing_pr or None,
+            "tests_executed": [],
+            "unresolved_failures": ["Coding agent exceeded its execution timeout"],
+            "evidence": ["failure_kind=agent_timeout", "verification=not_run"],
+            "next_action": "Inspect model latency and retry within the existing mission budget.",
+        }
 
     tracked_paths, untracked_paths = _working_tree_paths(workspace)
+    if not tracked_paths and not untracked_paths:
+        return {
+            "status": "BLOCKED",
+            "mission_id": mission_id,
+            "branch": branch,
+            "pull_request_url": existing_pr or None,
+            "tests_executed": [],
+            "unresolved_failures": ["Coding agent produced no repository changes"],
+            "evidence": [
+                "failure_kind=no_source_changes",
+                f"openhands_status={agent_result['status']}",
+                f"openhands_events={agent_result['events']}",
+                "changed_files=0",
+                "verification=not_run",
+            ],
+            "next_action": "Inspect the issue reproduction and require a real source diff before retry.",
+        }
     try:
         validated_paths = validate_changed_paths(
             workspace,
@@ -394,7 +446,7 @@ def run_mission(payload: dict[str, Any]) -> dict[str, Any]:
         }
 
     diff_check = _run(
-        ["git", "diff", "--check"],
+        ["git", "diff", "--check", "HEAD"],
         cwd=workspace,
         env=_safe_exec_env(),
     )
@@ -414,14 +466,30 @@ def run_mission(payload: dict[str, Any]) -> dict[str, Any]:
     verification_exit = 0
     for command in verify_commands:
         tests_executed.append(command)
-        completed = _run(
-            ["bash", "-lc", command],
-            cwd=workspace,
-            env=_safe_exec_env(),
-            timeout=int(
-                os.getenv("SIGMA_WORKER_VERIFY_TIMEOUT_SECONDS", "900")
-            ),
-        )
+        try:
+            completed = _run(
+                ["bash", "-lc", command],
+                cwd=workspace,
+                env=_safe_exec_env(),
+                timeout=int(
+                    os.getenv("SIGMA_WORKER_VERIFY_TIMEOUT_SECONDS", "900")
+                ),
+            )
+        except subprocess.TimeoutExpired:
+            return {
+                "status": "BLOCKED",
+                "mission_id": mission_id,
+                "branch": branch,
+                "pull_request_url": existing_pr or None,
+                "tests_executed": tests_executed,
+                "unresolved_failures": ["Independent manifest verification timed out"],
+                "evidence": [
+                    "failure_kind=verification_timeout",
+                    f"changed_files={len(validated_paths)}",
+                    f"verification_command_index={len(tests_executed)}",
+                ],
+                "next_action": "Investigate the timed-out verification command before retry.",
+            }
         verification_outputs.append(
             f"$ {command}\n{(completed.stdout + completed.stderr)[-4000:]}"
         )

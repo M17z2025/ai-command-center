@@ -106,8 +106,19 @@ def build_server(
                 if portfolio_runner is None:
                     self._json(503, {"error": "portfolio runner not configured"})
                 else:
-                    query = parse_qs(parsed.query)
-                    limit = int((query.get("limit") or ["50"])[0])
+                    query = parse_qs(parsed.query, keep_blank_values=True)
+                    values = query.get("limit", ["50"])
+                    raw = values[0] if len(values) == 1 else ""
+                    # Require ASCII decimal digits, then bound conversion even for
+                    # very long inputs. Leading zeroes do not change the value.
+                    digits = raw.lstrip("0")
+                    if (
+                        not raw or not raw.isascii() or not raw.isdecimal()
+                        or not digits or len(digits) > 3 or int(digits) > 100
+                    ):
+                        self._json(400, {"error": "limit must be an integer from 1 to 100"})
+                        return
+                    limit = int(digits)
                     self._json(200, {"cycles": portfolio_runner.store.list(limit)})
                 return
             if path.startswith("/runner/cycles/"):

@@ -35,7 +35,7 @@ class PullRequestSupervisorTests(unittest.TestCase):
         self.assertEqual(result.head_sha, "abc123")
 
     def test_in_progress_run_is_pending(self):
-        runs = [{"id": 1, "status": "in_progress", "conclusion": None}]
+        runs = [{"id": 1, "head_sha": "abc123", "status": "in_progress", "conclusion": None}]
         result = PullRequestSupervisor(FakeGitHub(runs)).assess(
             "owner/repo", "https://github.com/owner/repo/pull/1"
         )
@@ -43,8 +43,8 @@ class PullRequestSupervisorTests(unittest.TestCase):
 
     def test_failed_run_requires_changes(self):
         runs = [
-            {"id": 1, "status": "completed", "conclusion": "success"},
-            {"id": 2, "status": "completed", "conclusion": "failure"},
+            {"id": 1, "head_sha": "abc123", "status": "completed", "conclusion": "success"},
+            {"id": 2, "head_sha": "abc123", "status": "completed", "conclusion": "failure"},
         ]
         result = PullRequestSupervisor(FakeGitHub(runs)).assess(
             "owner/repo", "https://github.com/owner/repo/pull/1"
@@ -53,12 +53,32 @@ class PullRequestSupervisorTests(unittest.TestCase):
         self.assertEqual(len(result.failed_runs), 1)
 
     def test_all_success_is_ci_passed_not_verified(self):
-        runs = [{"id": 1, "status": "completed", "conclusion": "success"}]
+        runs = [{"id": 1, "head_sha": "abc123", "status": "completed", "conclusion": "success"}]
         result = PullRequestSupervisor(FakeGitHub(runs)).assess(
             "owner/repo", "https://github.com/owner/repo/pull/1"
         )
         self.assertEqual(result.state, "CI_PASSED")
         self.assertIn("independent", result.next_gate)
+
+
+    def test_stale_or_missing_head_is_not_evidence(self):
+        runs = [
+            {"id": 1, "head_sha": "stale", "status": "completed", "conclusion": "success"},
+            {"id": 2, "status": "completed", "conclusion": "success"},
+        ]
+        result = PullRequestSupervisor(FakeGitHub(runs)).assess(
+            "owner/repo", "https://github.com/owner/repo/pull/1")
+        self.assertEqual(result.state, "CI_PENDING")
+        self.assertEqual(result.workflow_runs, ())
+
+    def test_skipped_or_neutral_only_is_not_success(self):
+        runs = [
+            {"id": 1, "head_sha": "abc123", "status": "completed", "conclusion": "skipped"},
+            {"id": 2, "head_sha": "abc123", "status": "completed", "conclusion": "neutral"},
+        ]
+        result = PullRequestSupervisor(FakeGitHub(runs)).assess(
+            "owner/repo", "https://github.com/owner/repo/pull/1")
+        self.assertEqual(result.state, "CI_PENDING")
 
 
 if __name__ == "__main__":
