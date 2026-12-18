@@ -111,3 +111,13 @@ class ExplicitBlockerTests(TestCase):
                         item = _work_item("owner/repo", self.issue("Implement feature", labels=labels))
                         self.assertFalse(item.executable)
                         self.assertEqual(item.state, expected)
+
+    def test_unpunctuated_approval_gates_override_ready_label(self):
+        for body in ("Status: Awaiting owner approval",
+                     "State: awaiting legal approval",
+                     "Blocked by external approval",
+                     "Blocked by credentials"):
+            with self.subTest(body=body):
+                item = _work_item("owner/repo", self.issue(body))
+                self.assertFalse(item.executable)
+                self.assertEqual(item.state, "BLOCKED_EXTERNAL")

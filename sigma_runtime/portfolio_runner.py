@@ -604,8 +604,11 @@ def _explicit_blockers(title: str, body: str) -> list[str]:
         line = re.sub(r"^[\s>*#-]+", "", raw_line).strip()
         line = re.sub(r"^\[[ xX]\]\s*", "", line)
         lowered = re.sub(r"\*\*|__|`", "", line).strip().lower()
-        if re.match(r"^(?:status|state)\s*:\s*(?:blocked|owner[- ]gated|external[- ]gated)\b", lowered):
+        if re.match(r"^(?:status|state)\s*:\s*(?:blocked|owner[- ]gated|external[- ]gated|awaiting (?:owner|external|legal) approval)\b", lowered):
             found.append("blocked status")
+            continue
+        if re.match(r"^blocked by\s+[^:\s–—-].*$", lowered):
+            found.append("explicit blocker")
             continue
         declaration = re.match(
             r"^(?:blockers?|blocked by|owner action|credential required|secret required|awaiting legal|external approval)\s*(?::|[-–—])\s*(.*)$",
