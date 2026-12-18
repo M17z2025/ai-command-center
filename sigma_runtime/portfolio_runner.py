@@ -6,6 +6,8 @@ authority. Mutations and worker execution require explicit runtime configuration
 
 from __future__ import annotations
 
+from contextlib import closing, contextmanager
+
 from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timezone, timedelta
 import base64
@@ -287,10 +289,12 @@ class RunnerStore:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._init()
 
-    def _connect(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.path, timeout=30)
-        conn.row_factory = sqlite3.Row
-        return conn
+    @contextmanager
+    def _connect(self):
+        with closing(sqlite3.connect(self.path, timeout=30)) as conn:
+            conn.row_factory = sqlite3.Row
+            with conn:
+                yield conn
 
     def _init(self) -> None:
         with self._connect() as conn:
@@ -589,6 +593,41 @@ _PR_ISSUE_RE = re.compile(
 )
 
 
+
+def _explicit_blockers(title: str, body: str) -> list[str]:
+    """Identify explicit blockers without treating failure vocabulary as a gate.
+
+    Preserve structured Markdown declarations and explicit owner/external gates.
+    Labels such as blocked-owner still take precedence independently.
+    """
+    found: list[str] = []
+    if re.search(r"\[(?:blocked(?:[-:]owner|[-:]external)?|owner[- ]gated|external[- ]gated)\]", title, re.I):
+        found.append("blocked title tag")
+    for raw_line in body.splitlines():
+        # Issues commonly use **Status:**, __Blocker:__, and task lists.
+        line = re.sub(r"^[\s>*#-]+", "", raw_line).strip()
+        line = re.sub(r"^\[[ xX]\]\s*", "", line)
+        lowered = re.sub(r"\*\*|__|`", "", line).strip().lower()
+        if re.match(r"^(?:status|state)\s*:\s*(?:blocked|owner[- ]gated|external[- ]gated|awaiting (?:owner|external|legal) approval)\b", lowered):
+            found.append("blocked status")
+            continue
+        if re.match(r"^blocked by\s+[^:\s–—-].*$", lowered):
+            found.append("explicit blocker")
+            continue
+        declaration = re.match(
+            r"^(?:blockers?|blocked by|owner action|credential required|secret required|awaiting legal|external approval)\s*(?::|[-–—])\s*(.*)$",
+            lowered,
+        )
+        if declaration:
+            detail = declaration.group(1).strip(" *.").lower()
+            if detail not in {"none", "n/a", "resolved", "no blockers"}:
+                found.append("explicit blocker")
+            continue
+        if re.match(r"^(?:owner action required|awaiting (?:owner|external|legal) approval|credentials? required|secrets? required)\s*(?:[.!]?$|[:–—-])", lowered):
+            found.append("explicit approval or credential gate")
+    return found
+
+
 def _priority(issue: dict[str, Any]) -> int:
     labels = [str(item.get("name", "")).lower() for item in issue.get("labels", [])]
     for index, name in enumerate(("p0", "priority:p0", "critical")):
@@ -611,8 +650,7 @@ def _work_item(repository: str, issue: dict[str, Any]) -> WorkItem:
         str(item.get("name", "")) for item in issue.get("labels", []) if item.get("name")
     )
     labels_lower = {item.lower() for item in labels}
-    combined = f"{title}\n{body}".lower()
-    blockers = [word for word in _BLOCK_WORDS if word in combined]
+    blockers = _explicit_blockers(title, body)
     has_objective = bool(body.strip()) or bool(title.strip())
 
     state = "EXECUTABLE"
