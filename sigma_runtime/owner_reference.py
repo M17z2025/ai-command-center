@@ -6,6 +6,8 @@ No network, model, filesystem mutation or external action is performed here.
 from __future__ import annotations
 
 import json
+import re
+import sqlite3
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -33,9 +35,9 @@ class OwnerReferenceCatalog:
             raise ValueError("Unsupported owner reference schema")
         for kind, count in (("commands", 99), ("sources", 50), ("stack", 31)):
             records = self.data.get(kind)
-            if not isinstance(records, list) or len(records) != count:
+            if not isinstance(records, list) or len(records) < count:
                 raise ValueError(f"Invalid {kind} count")
-            if [item.get("id") for item in records] != list(range(1, count + 1)):
+            if [item.get("id") for item in records] != list(range(1, len(records) + 1)):
                 raise ValueError(f"Invalid {kind} identifiers")
         self.commands = self.data["commands"]
         names = [item["command"] for item in self.commands]
@@ -49,12 +51,119 @@ class OwnerReferenceCatalog:
                     or parsed.username or parsed.password
                     or source["state"] != "REFERENCE_ONLY_UNVERIFIED"):
                 raise ValueError("Invalid or activated reference")
-        if len({item["url"] for item in self.data["sources"]}) != 50:
+        if len({item["url"] for item in self.data["sources"]}) != len(self.data["sources"]):
             raise ValueError("Duplicate sources")
-        if len({item["name"] for item in self.data["stack"]}) != 31:
+        if len({item["name"] for item in self.data["stack"]}) != len(self.data["stack"]):
             raise ValueError("Duplicate stack entries")
         if any(item["state"] != "EVALUATION_ONLY" for item in self.data["stack"]):
             raise ValueError("Reference catalogue cannot activate stack providers")
+        self.workflows = self.data.get("workflows")
+        if not isinstance(self.workflows, list) or not self.workflows:
+            raise ValueError("Workflow definitions missing")
+        ids = [item["id"] for item in self.workflows]
+        if len(ids) != len(set(ids)):
+            raise ValueError("Duplicate workflow identifier")
+        for workflow in self.workflows:
+            if (not workflow["keywords"] or not workflow["steps"]
+                    or not set(workflow["source_ids"]).issubset(range(1, len(self.data["sources"]) + 1))
+                    or not set(workflow["stack_ids"]).issubset(range(1, len(self.data["stack"]) + 1))
+                    or not set(workflow["commands"]).issubset(names)):
+                raise ValueError("Invalid workflow reference")
+        if set().union(*(set(w["source_ids"]) for w in self.workflows)) != set(range(1, len(self.data["sources"]) + 1)):
+            raise ValueError("Every source must be discoverable from a workflow")
+
+    @staticmethod
+    def _mentions(task: str, phrase: str) -> bool:
+        return bool(re.search(r"(?<!\w)" + re.escape(phrase.casefold()) + r"(?!\w)", task.casefold()))
+
+    def recommend(self, task: str) -> dict:
+        """Return all matched workflow links, processes and prompt ideas; no live lookup."""
+        if not isinstance(task, str) or not task.strip() or len(task) > MAX_PROMPT:
+            raise ValueError("Provide a bounded non-empty task")
+        task = task.strip()
+        ranked = []
+        for workflow in self.workflows:
+            matches = [word for word in workflow["keywords"]
+                       if self._mentions(task, word)]
+            if matches:
+                score = sum(1 + len(word.split()) for word in matches)
+                ranked.append((score, workflow, matches))
+        ranked.sort(key=lambda row: (-row[0], row[1]["id"]))
+        # Return the union of all explicitly matched domains. Display matched
+        # keywords so ambiguous broad results are transparent, not hidden.
+        sources = set()
+        tools = set()
+        shortcuts = set()
+        workflows = []
+        for score, workflow, matches in ranked:
+            sources.update(workflow["source_ids"])
+            tools.update(workflow["stack_ids"])
+            shortcuts.update(workflow["commands"])
+            workflows.append({
+                "id": workflow["id"], "title": workflow["title"],
+                "matched_keywords": matches, "process": workflow["steps"],
+                "source_ids": workflow["source_ids"], "stack_ids": workflow["stack_ids"],
+            })
+        # A named URL or hostname is an explicit request even without a category keyword.
+        for source in self.data["sources"]:
+            if self._mentions(task, urlsplit(source["url"]).hostname):
+                sources.add(source["id"])
+        for provider in self.data["stack"]:
+            if self._mentions(task, provider["name"]):
+                tools.add(provider["id"])
+        if not workflows:
+            workflows.append({
+                "id": "fallback", "title": "Clarify or research the task",
+                "matched_keywords": [],
+                "process": ["Clarify the intended deliverable and constraints.",
+                            "Identify suitable primary sources and approved tools.",
+                            "Verify rights, availability and current evidence before using them.",
+                            "Draft an actionable plan with tests or acceptance criteria."],
+                "source_ids": sorted(sources), "stack_ids": sorted(tools),
+            })
+            shortcuts.update({"//research", "//plan", "//checklist"})
+        result = {
+            "task": task, "state": "LOCAL_REFERENCE_RECOMMENDATION",
+            "workflows": workflows,
+            "links": [item for item in self.data["sources"] if item["id"] in sources],
+            "tools": [item for item in self.data["stack"] if item["id"] in tools],
+            "prompt_ideas": [
+                {"command": item["command"], "purpose": item["task"],
+                 "prompt": item["command"] + " " + task}
+                for item in self.commands if item["command"] in shortcuts
+            ],
+            "caveat": "These are catalogue references, not live findings or approved connectors. "
+                      "Check source rights, quotas, freshness and required approvals before adoption.",
+        }
+        return json.loads(json.dumps(result, ensure_ascii=False))
+
+    def export_sqlite(self, path: Path) -> None:
+        """Create a portable SQLite snapshot, never overwrite any existing database.
+
+        Git-tracked JSON remains the canonical, reviewable catalogue. The snapshot
+        contains public reference metadata only; no user tasks, secrets or model output.
+        """
+        path = Path(path)
+        with path.open("xb"):
+            pass
+        try:
+            with sqlite3.connect(path) as db:
+                db.execute("CREATE TABLE catalogue (kind TEXT, id TEXT, label TEXT, "
+                           "url TEXT, details TEXT NOT NULL, PRIMARY KEY (kind,id))")
+                for kind, label_key in (
+                    ("sources", "use"), ("stack", "name"), ("commands", "command"),
+                    ("workflows", "title"),
+                ):
+                    db.executemany(
+                        "INSERT INTO catalogue VALUES (?, ?, ?, ?, ?)",
+                        [(kind, str(item["id"]), item[label_key], item.get("url"),
+                          json.dumps(item, ensure_ascii=False)) for item in self.data[kind]],
+                    )
+                db.execute("CREATE INDEX catalogue_kind_label ON catalogue(kind,label)")
+        except Exception:
+            path.unlink(missing_ok=True)
+            raise
+
 
     def list(self, kind: str, query: str = "") -> list[dict]:
         """Case-insensitive catalogue lookup; returns independent copies."""
