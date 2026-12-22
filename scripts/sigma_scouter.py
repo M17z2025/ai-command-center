@@ -54,13 +54,39 @@ def main() -> int:
 
     public_search = sub.add_parser("public-search", help="Search the unified public catalogue preview")
     public_search.add_argument("query", nargs="?", default="")
-    public_search.add_argument("--kind", choices=["all", "link", "repository", "prompt", "tool", "workflow"], default="all")
+    public_search.add_argument("--kind", choices=["all", "link", "repository", "prompt", "tool", "workflow", "model", "api"], default="all")
     public_search.add_argument("--cost", choices=["all", "free", "paid", "unknown"], default="all")
     public_search.add_argument("--platform", default="")
     public_search.add_argument("--limit", type=int, default=25)
     public_search.add_argument("--offset", type=int, default=0)
 
+    details = sub.add_parser("public-detail", help="Show an original usage guide for a named resource")
+    details.add_argument("identifier")
+    discovery = sub.add_parser("discover-public", help="Collect bounded API metadata into a private review queue")
+    discovery.add_argument("--source", choices=["all", "github", "huggingface"], default="all")
+    discovery.add_argument("--queue", type=Path, required=True)
+    discovery.add_argument("--confirm-public-only", action="store_true")
+    sub.add_parser("discovery-sources", help="Show approved and held discovery sources")
+
     args = parser.parse_args()
+    if args.command == "discovery-sources":
+        from sigma_runtime.knowledge_discovery import SOURCES
+        print(json.dumps(SOURCES, indent=2))
+        return 0
+    if args.command == "discover-public":
+        from sigma_runtime.knowledge_discovery import collect, update_queue
+        if not args.confirm_public_only:
+            parser.error("Confirm public metadata collection with --confirm-public-only")
+        if not args.queue.name.endswith(".review-queue.json"):
+            parser.error("Use a dedicated *.review-queue.json path")
+        catalog = OwnerReferenceCatalog()
+        # The reviewed catalogue is never written by this command.
+        summary = update_queue(args.queue, collect(catalog, source=args.source), catalog)
+        print(json.dumps(summary, indent=2))
+        return 0 if summary["runs"] and all(r["status"] == "OK" for r in summary["runs"]) else 1
+    if args.command == "public-detail":
+        print(json.dumps(OwnerReferenceCatalog().public_detail(args.identifier), indent=2, ensure_ascii=False))
+        return 0
     if args.command == "public-search":
         print(json.dumps(OwnerReferenceCatalog().public_search(
             args.query, kind=args.kind, cost=args.cost, platform=args.platform,
