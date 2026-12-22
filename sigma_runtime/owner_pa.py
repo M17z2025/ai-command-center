@@ -9,6 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Protocol
 
+from .owner_reference import expand_owner_prompt
+
 
 MAX_OWNER_PROMPT_CHARS = 3000
 
@@ -57,7 +59,7 @@ class SigmaMitzPA:
         # The caller cannot forge the owner audit identity, inject external
         # evidence or skip an independent action-approval process.
         result = self.orchestrator.run(
-            prompt.strip(), evidence=[], requested_by="mitz-pa-owner",
+            expand_owner_prompt(prompt), evidence=[], requested_by="mitz-pa-owner",
             max_cycles=0,
         )
         if not isinstance(result, dict):
