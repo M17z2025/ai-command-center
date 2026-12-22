@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from .owner_reference import expand_owner_prompt
+from .owner_reference import OwnerReferenceCatalog, expand_owner_prompt
 
 
 MAX_OWNER_PROMPT_CHARS = 3000
@@ -31,6 +31,7 @@ class OwnerAssistantOutcome:
     external_action_status: str
     interface: str
     source: str
+    reference_recommendations: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -41,6 +42,7 @@ class OwnerAssistantOutcome:
             "external_action_status": self.external_action_status,
             "interface": self.interface,
             "source": self.source,
+            "reference_recommendations": self.reference_recommendations,
         }
 
 
@@ -58,8 +60,10 @@ class SigmaMitzPA:
 
         # The caller cannot forge the owner audit identity, inject external
         # evidence or skip an independent action-approval process.
+        expanded = expand_owner_prompt(prompt)
+        recommendations = OwnerReferenceCatalog().recommend(prompt)
         result = self.orchestrator.run(
-            expand_owner_prompt(prompt), evidence=[], requested_by="mitz-pa-owner",
+            expanded, evidence=[], requested_by="mitz-pa-owner",
             max_cycles=0,
         )
         if not isinstance(result, dict):
@@ -79,4 +83,5 @@ class SigmaMitzPA:
             external_action_status="NOT_EXECUTED",
             interface="sigma-mitz-pa",
             source="M17z2025/ai-command-center",
+            reference_recommendations=recommendations,
         )
