@@ -2,6 +2,7 @@ from pathlib import Path
 import copy
 import json
 import tempfile
+import sqlite3
 import unittest
 
 from sigma_runtime.owner_reference import OwnerReferenceCatalog, expand_owner_prompt
@@ -73,6 +74,40 @@ class OwnerReferenceTests(unittest.TestCase):
             self.assertIn("Do not provide restrictive diets", self.catalog.expand(command["command"]))
         with self.assertRaises(ValueError):
             self.catalog.expand("//research " + "x" * 2990)
+
+    def test_natural_language_returns_links_process_and_prompts(self):
+        result = self.catalog.recommend("I want to find historical maps of Zambia")
+        self.assertEqual(result["state"], "LOCAL_REFERENCE_RECOMMENDATION")
+        self.assertIn("geo", [item["id"] for item in result["workflows"]])
+        self.assertIn("https://oldmapsonline.org", [item["url"] for item in result["links"]])
+        self.assertTrue(result["workflows"][0]["process"])
+        self.assertTrue(any("historical maps of Zambia" in item["prompt"]
+                            for item in result["prompt_ideas"]))
+        direct = self.catalog.recommend("What is nasa.gov or arxiv.org useful for?")
+        self.assertTrue(any(item["url"] == "https://arxiv.org" for item in direct["links"]))
+        unknown = self.catalog.recommend("Zyzzyva")
+        self.assertEqual(unknown["workflows"][0]["id"], "fallback")
+        self.assertFalse(unknown["links"])
+
+    def test_existing_owner_pa_returns_database_recommendations(self):
+        mesh = FakeMesh()
+        output = SigmaMitzPA(mesh).advise("I want to learn astronomy")
+        self.assertIn("https://eyes.nasa.gov",
+                      [item["url"] for item in output.to_dict()["reference_recommendations"]["links"]])
+        self.assertEqual(mesh.calls[0][0], "I want to learn astronomy")
+        self.assertFalse(output.action_executed)
+
+    def test_database_snapshot_export_and_no_overwrite(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "reference.db"
+            self.catalog.export_sqlite(path)
+            with sqlite3.connect(path) as db:
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM catalogue").fetchone()[0], 193)
+                self.assertEqual(db.execute("SELECT url FROM catalogue WHERE kind = ? AND id = ?",
+                                            ("sources", "6")).fetchone()[0],
+                                 "https://earthquake.usgs.gov")
+            with self.assertRaises(FileExistsError):
+                self.catalog.export_sqlite(path)
 
     def test_catalogue_cannot_mark_a_source_as_approved(self):
         invalid = copy.deepcopy(self.catalog.data)
