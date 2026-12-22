@@ -1012,7 +1012,9 @@
       ],
       "mode": "managed_review",
       "approach": "Existing hosting first; only use on approved Azure deployment",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://azure.microsoft.com/en-us/products/app-service",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 2,
@@ -1022,7 +1024,9 @@
       ],
       "mode": "reuse_first",
       "approach": "Reuse existing product frontend",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://react.dev/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 3,
@@ -1032,7 +1036,9 @@
       ],
       "mode": "reuse_first",
       "approach": "Reuse existing Next.js products where appropriate",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://nextjs.org/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 4,
@@ -1042,7 +1048,9 @@
       ],
       "mode": "pilot",
       "approach": "Internal data prototypes only; no second customer frontend",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://streamlit.io/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 5,
@@ -1052,7 +1060,9 @@
       ],
       "mode": "managed_review",
       "approach": "Compare against private OCR; restricted data requires explicit approval",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 6,
@@ -1062,7 +1072,9 @@
       ],
       "mode": "pilot",
       "approach": "Benchmark file extraction against existing Docling/Unstract candidates",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://tika.apache.org/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 7,
@@ -1072,7 +1084,9 @@
       ],
       "mode": "managed_review",
       "approach": "Enterprise analytics option; avoid duplicate store",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://learn.microsoft.com/en-us/fabric/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 8,
@@ -1085,7 +1099,9 @@
       ],
       "mode": "pilot",
       "approach": "Use bounded library adapters only; do not replace Sigma Mesh",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://www.langchain.com/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 9,
@@ -1097,7 +1113,9 @@
       ],
       "mode": "managed_review",
       "approach": "Benchmark versus existing search/vector store only when approved",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://learn.microsoft.com/en-us/azure/search/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 10,
@@ -1107,7 +1125,9 @@
       ],
       "mode": "pilot",
       "approach": "Local text extraction, entity and language processing",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://spacy.io/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 11,
@@ -1119,7 +1139,9 @@
       ],
       "mode": "pilot",
       "approach": "Evaluate specific models and per-model licences locally",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://huggingface.co/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 12,
@@ -1129,7 +1151,9 @@
       ],
       "mode": "managed_review",
       "approach": "Embedding/reranking comparison; approved endpoint and budget only",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://cohere.com/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 13,
@@ -1140,7 +1164,9 @@
       ],
       "mode": "managed_review",
       "approach": "Existing configured inference only; no paid auto-fallback",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://openai.com/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 14,
@@ -1151,7 +1177,9 @@
       ],
       "mode": "managed_review",
       "approach": "Azure-hosted model option; approved tenant/region and budget only",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://azure.microsoft.com/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 15,
@@ -1161,7 +1189,9 @@
       ],
       "mode": "managed_review",
       "approach": "Do not duplicate existing database",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 16,
@@ -1171,7 +1201,9 @@
       ],
       "mode": "managed_review",
       "approach": "Only for an approved workload with verified current vector support",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 17,
@@ -1182,7 +1214,9 @@
       "mode": "scouter_reuse",
       "approach": "Existing Scouter candidate; compare against minimal retrieval pipeline",
       "state": "EVALUATION_ONLY",
-      "scouter_id": "haystack"
+      "scouter_id": "haystack",
+      "url": "https://haystack.deepset.ai/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 18,
@@ -1194,7 +1228,9 @@
       "mode": "scouter_reuse",
       "approach": "Existing candidate; consider only at proven scale beyond current storage",
       "state": "EVALUATION_ONLY",
-      "scouter_id": "milvus"
+      "scouter_id": "milvus",
+      "url": "https://milvus.io/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 19,
@@ -1204,7 +1240,9 @@
       ],
       "mode": "pilot",
       "approach": "Local retrieval benchmark; not a multi-tenant production database",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://github.com/facebookresearch/faiss",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 20,
@@ -1214,7 +1252,9 @@
       ],
       "mode": "pilot",
       "approach": "Compare retrieval adapters; no parallel orchestration brain",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://www.llamaindex.ai/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 21,
@@ -1224,7 +1264,9 @@
       ],
       "mode": "reference",
       "approach": "Identify exact upstream product before evaluating; no installation assumed",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": null,
+      "link_status": "UPSTREAM_IDENTITY_REQUIRED"
     },
     {
       "id": 22,
@@ -1234,7 +1276,9 @@
       ],
       "mode": "pilot",
       "approach": "Offline prompt evaluation and optimisation benchmark",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://dspy.ai/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 23,
@@ -1244,7 +1288,9 @@
       ],
       "mode": "pilot",
       "approach": "Evaluate suitable specific model licence and deployment constraints",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://www.llama.com/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 24,
@@ -1254,7 +1300,9 @@
       ],
       "mode": "pilot",
       "approach": "Evaluate suitable specific model licence and compare against existing local model",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://mistral.ai/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 25,
@@ -1264,7 +1312,9 @@
       ],
       "mode": "managed_review",
       "approach": "Optional approved hosting target; avoid migrating existing hosts by default",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://learn.microsoft.com/en-us/azure/container-apps/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 26,
@@ -1274,7 +1324,9 @@
       ],
       "mode": "pilot",
       "approach": "Review current licence and compare existing infrastructure-as-code before adoption",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://developer.hashicorp.com/terraform",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 27,
@@ -1285,7 +1337,9 @@
       "mode": "reuse_first",
       "approach": "Preserve existing containerised private runtime; Scouter candidate is Moby",
       "state": "EVALUATION_ONLY",
-      "scouter_id": "moby"
+      "scouter_id": "moby",
+      "url": "https://www.docker.com/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 28,
@@ -1296,7 +1350,9 @@
       "mode": "scouter_reuse",
       "approach": "Existing candidate; only after single-host operational need is proven",
       "state": "EVALUATION_ONLY",
-      "scouter_id": "kubernetes"
+      "scouter_id": "kubernetes",
+      "url": "https://kubernetes.io/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 29,
@@ -1306,7 +1362,9 @@
       ],
       "mode": "managed_review",
       "approach": "Optional evaluation/managed service; verify cost and region",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 30,
@@ -1316,7 +1374,9 @@
       ],
       "mode": "pilot",
       "approach": "Instrument existing runtime and runner; no sensitive prompt/log data, https://opentelemetry.io/docs/what-is-opentelemetry/",
-      "state": "EVALUATION_ONLY"
+      "state": "EVALUATION_ONLY",
+      "url": "https://opentelemetry.io/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
     },
     {
       "id": 31,
@@ -1327,7 +1387,704 @@
       "mode": "scouter_reuse",
       "approach": "Existing candidate; use with approved telemetry backend, no duplicate monitoring",
       "state": "EVALUATION_ONLY",
-      "scouter_id": "grafana"
+      "scouter_id": "grafana",
+      "url": "https://grafana.com/",
+      "link_status": "CANDIDATE_UPSTREAM_UNVERIFIED"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "geo",
+      "title": "Maps, geospatial and mining research",
+      "keywords": [
+        "map",
+        "maps",
+        "mapping",
+        "mining",
+        "mine",
+        "geology",
+        "gis",
+        "satellite",
+        "earthquake",
+        "forest",
+        "deforestation",
+        "weather",
+        "geospatial",
+        "historical maps",
+        "land use",
+        "location",
+        "spatial",
+        "terrain",
+        "environment",
+        "earth observation"
+      ],
+      "source_ids": [
+        1,
+        4,
+        5,
+        6,
+        7,
+        8,
+        12,
+        13,
+        14
+      ],
+      "stack_ids": [
+        9,
+        17,
+        19,
+        20
+      ],
+      "commands": [
+        "//research",
+        "//report",
+        "//infographic"
+      ],
+      "steps": [
+        "Define the area, date range and data resolution needed.",
+        "Compare satellite, map and primary environmental datasets; note provenance, dates, licences and uncertainty.",
+        "Cross-check boundaries and observations against official or field evidence; do not infer legal ownership or mineral reserves from imagery alone.",
+        "Deliver a source-linked map/data brief with limitations and next verification steps."
+      ]
+    },
+    {
+      "id": "travel",
+      "title": "Travel, flights and destinations",
+      "keywords": [
+        "travel",
+        "trip",
+        "holiday",
+        "flight",
+        "flights",
+        "airport",
+        "hotel",
+        "hotels",
+        "destination",
+        "tourism",
+        "itinerary",
+        "packing",
+        "visit",
+        "route",
+        "weather",
+        "timezone",
+        "transport"
+      ],
+      "source_ids": [
+        1,
+        2,
+        3,
+        4,
+        14,
+        16,
+        17,
+        18,
+        47
+      ],
+      "stack_ids": [],
+      "commands": [
+        "//travel itinerary",
+        "//hotel suggestions",
+        "//packing list",
+        "//budget travel"
+      ],
+      "steps": [
+        "Identify origin, destination, dates, budget and accessibility needs.",
+        "Inspect relevant primary travel and map sources; verify timings, availability and costs directly.",
+        "Compare options and prepare a realistic itinerary with contingencies.",
+        "No bookings or payments without explicit approval."
+      ]
+    },
+    {
+      "id": "science",
+      "title": "Science, astronomy and academic research",
+      "keywords": [
+        "science",
+        "scientific",
+        "astronomy",
+        "space",
+        "planet",
+        "stars",
+        "moon",
+        "solar system",
+        "nasa",
+        "physics",
+        "biology",
+        "research paper",
+        "preprint",
+        "paper",
+        "academic",
+        "study",
+        "scientist",
+        "earthquake"
+      ],
+      "source_ids": [
+        6,
+        20,
+        21,
+        22,
+        23,
+        24,
+        48,
+        49
+      ],
+      "stack_ids": [
+        11,
+        17,
+        20
+      ],
+      "commands": [
+        "//research",
+        "//science facts",
+        "//explain"
+      ],
+      "steps": [
+        "Frame a research question and scope.",
+        "Find primary publications, datasets or observatory material; distinguish preprints from reviewed work.",
+        "Check dates, evidence quality, methods and competing findings.",
+        "Synthesize findings with citations and flag what remains uncertain."
+      ]
+    },
+    {
+      "id": "data",
+      "title": "Statistics, economic research and visualisation",
+      "keywords": [
+        "data",
+        "statistics",
+        "statistical",
+        "economy",
+        "economic",
+        "world bank",
+        "worldbank",
+        "population",
+        "chart",
+        "charts",
+        "graph",
+        "graphing",
+        "visualisation",
+        "visualization",
+        "dashboard",
+        "analytics",
+        "market analysis",
+        "benchmark",
+        "indicator",
+        "indicators",
+        "forex",
+        "gold price"
+      ],
+      "source_ids": [
+        9,
+        10,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        50
+      ],
+      "stack_ids": [
+        4,
+        7,
+        9,
+        15,
+        16,
+        30,
+        31
+      ],
+      "commands": [
+        "//research",
+        "//infographic",
+        "//report",
+        "//presentation"
+      ],
+      "steps": [
+        "Define the measure, units, geography, period and comparison.",
+        "Find primary data and record dataset metadata; cross-check aggregators.",
+        "Clean and compare values; document transformations and missing data.",
+        "Produce a chart and source-linked explanation; avoid unsupported financial predictions."
+      ]
+    },
+    {
+      "id": "culture",
+      "title": "Culture, history, literature and art",
+      "keywords": [
+        "history",
+        "historical",
+        "heritage",
+        "archive",
+        "archives",
+        "museum",
+        "museums",
+        "art",
+        "artwork",
+        "painting",
+        "literature",
+        "books",
+        "book",
+        "library",
+        "music",
+        "genre",
+        "culture",
+        "cultural",
+        "photography"
+      ],
+      "source_ids": [
+        12,
+        13,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44
+      ],
+      "stack_ids": [
+        5,
+        6,
+        10,
+        11
+      ],
+      "commands": [
+        "//history summary",
+        "//research",
+        "//illustration",
+        "//story idea"
+      ],
+      "steps": [
+        "Define era, geography and research/creative purpose.",
+        "Search collection metadata and trace individual items to their holding institution.",
+        "Check rights for each asset and jurisdiction; preserve required credits.",
+        "Summarise with provenance or develop a distinct original creative concept."
+      ]
+    },
+    {
+      "id": "education",
+      "title": "Learning, revision and teaching",
+      "keywords": [
+        "education",
+        "learn",
+        "learning",
+        "teach",
+        "teacher",
+        "tutor",
+        "tutoring",
+        "school",
+        "student",
+        "gcse",
+        "revision",
+        "quiz",
+        "exam",
+        "homework",
+        "lesson",
+        "language",
+        "math",
+        "mathematics",
+        "study",
+        "practice questions",
+        "grammar"
+      ],
+      "source_ids": [
+        11,
+        19,
+        20,
+        21,
+        22,
+        26,
+        27,
+        32,
+        33,
+        34,
+        41,
+        46,
+        49
+      ],
+      "stack_ids": [
+        4,
+        8,
+        10,
+        11,
+        17,
+        20
+      ],
+      "commands": [
+        "//explain",
+        "//practice questions",
+        "//quiz",
+        "//study tips",
+        "//homework help"
+      ],
+      "steps": [
+        "Identify learner level, syllabus and objective.",
+        "Locate reliable primary or educational sources and assess reading level.",
+        "Explain concepts, then provide practice and feedback with worked examples.",
+        "Check understanding; do not deceptively complete assessed work."
+      ]
+    },
+    {
+      "id": "creative",
+      "title": "Writing, visual design and creative production",
+      "keywords": [
+        "design",
+        "visual",
+        "visuals",
+        "image",
+        "images",
+        "illustration",
+        "poster",
+        "thumbnail",
+        "logo",
+        "banner",
+        "wallpaper",
+        "meme",
+        "cartoon",
+        "draw",
+        "creative",
+        "story",
+        "film",
+        "video",
+        "writing",
+        "blog",
+        "caption",
+        "headline",
+        "copywriting",
+        "social post",
+        "content"
+      ],
+      "source_ids": [
+        15,
+        19,
+        24,
+        25,
+        28,
+        37,
+        38,
+        39,
+        40,
+        42,
+        45,
+        50
+      ],
+      "stack_ids": [
+        2,
+        3,
+        4,
+        11,
+        13,
+        23,
+        24
+      ],
+      "commands": [
+        "//create image",
+        "//illustration",
+        "//poster",
+        "//thumbnail",
+        "//story idea",
+        "//blog post"
+      ],
+      "steps": [
+        "Define audience, format, purpose, style and acceptance criteria.",
+        "Research visual or narrative inspiration without copying protected assets or interfaces.",
+        "Draft an original concept and resource-specific prompts; use approved generation/editing tools if available.",
+        "Review originality, accessibility, technical quality and rights before publication."
+      ]
+    },
+    {
+      "id": "business",
+      "title": "Business planning, marketing and communications",
+      "keywords": [
+        "business",
+        "company",
+        "startup",
+        "marketing",
+        "sales",
+        "customer",
+        "proposal",
+        "report",
+        "presentation",
+        "email",
+        "product description",
+        "market research",
+        "competition",
+        "plan",
+        "financial",
+        "pricing",
+        "trade",
+        "investment"
+      ],
+      "source_ids": [
+        9,
+        26,
+        27,
+        29,
+        30,
+        46,
+        47,
+        50
+      ],
+      "stack_ids": [
+        2,
+        3,
+        4,
+        7,
+        15,
+        16
+      ],
+      "commands": [
+        "//business plan",
+        "//marketing strategy",
+        "//business email",
+        "//proposal",
+        "//report"
+      ],
+      "steps": [
+        "Define objective, audience, decision and constraints.",
+        "Collect relevant market/primary evidence and distinguish facts from assumptions.",
+        "Compare options, economics, risks and measurable milestones.",
+        "Draft decision-ready recommendations; require authorised review for regulated or external actions."
+      ]
+    },
+    {
+      "id": "documents",
+      "title": "Document ingestion, extraction and OCR",
+      "keywords": [
+        "document",
+        "documents",
+        "pdf",
+        "pdfs",
+        "ocr",
+        "scan",
+        "extract",
+        "extraction",
+        "ingestion",
+        "invoice",
+        "contract",
+        "table extraction",
+        "parse",
+        "parsing",
+        "document ai"
+      ],
+      "source_ids": [],
+      "stack_ids": [
+        5,
+        6,
+        7,
+        8,
+        10,
+        11
+      ],
+      "commands": [
+        "//research",
+        "//code",
+        "//summarize long text"
+      ],
+      "steps": [
+        "Identify document formats, sensitivity and required fields.",
+        "Test local extraction/OCR against representative synthetic or public documents.",
+        "Validate layout, page references, extraction accuracy and failure cases.",
+        "Route through approved existing pipelines; preserve original evidence and do not expose confidential documents to unapproved services."
+      ]
+    },
+    {
+      "id": "retrieval",
+      "title": "RAG, embeddings, retrieval and agentic AI",
+      "keywords": [
+        "rag",
+        "embedding",
+        "embeddings",
+        "retrieval",
+        "vector",
+        "vector database",
+        "knowledge base",
+        "knowledge database",
+        "semantic search",
+        "document search",
+        "llm",
+        "model",
+        "agent",
+        "agents",
+        "agentic",
+        "ai",
+        "chatbot",
+        "knowledge",
+        "search engine",
+        "reranking",
+        "prompt engineering"
+      ],
+      "source_ids": [],
+      "stack_ids": [
+        8,
+        9,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "commands": [
+        "//research",
+        "//algorithm",
+        "//code",
+        "//debug"
+      ],
+      "steps": [
+        "Identify existing runtime and storage, data scope and evaluation corpus.",
+        "Benchmark chunking and retrieval against a simple baseline before adding services.",
+        "Compare citation quality, latency, cost, model/data rights and access boundaries.",
+        "Use the existing Sigma mesh and approved model routing; record reproducible tests and independent review."
+      ]
+    },
+    {
+      "id": "development",
+      "title": "Software development, deployment and observability",
+      "keywords": [
+        "code",
+        "coding",
+        "debug",
+        "software",
+        "app",
+        "application",
+        "website",
+        "web",
+        "frontend",
+        "backend",
+        "python",
+        "html",
+        "react",
+        "next.js",
+        "deploy",
+        "deployment",
+        "docker",
+        "container",
+        "server",
+        "hosting",
+        "kubernetes",
+        "terraform",
+        "monitoring",
+        "observability",
+        "telemetry",
+        "security",
+        "cybersecurity",
+        "automation",
+        "runner",
+        "agentic stack"
+      ],
+      "source_ids": [],
+      "stack_ids": [
+        1,
+        2,
+        3,
+        4,
+        13,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "commands": [
+        "//code",
+        "//debug",
+        "//algorithm",
+        "//cybersecurity",
+        "//database query"
+      ],
+      "steps": [
+        "Inspect existing repository, manifest, open PRs, tests and deployment target.",
+        "Choose the smallest maintainable change and reuse existing components; compare alternatives.",
+        "Implement in a branch, test regressions/security, and obtain independent review.",
+        "Deploy only to approved environments, verify and monitor with evidence."
+      ]
+    },
+    {
+      "id": "wellness",
+      "title": "Health, fitness and general wellbeing",
+      "keywords": [
+        "health",
+        "fitness",
+        "workout",
+        "exercise",
+        "yoga",
+        "meditation",
+        "stress",
+        "sleep",
+        "nutrition",
+        "diet",
+        "weight loss",
+        "healthy recipes",
+        "muscle gain",
+        "wellbeing"
+      ],
+      "source_ids": [],
+      "stack_ids": [],
+      "commands": [
+        "//workout plan",
+        "//nutrition tips",
+        "//sleep tips",
+        "//stress relief"
+      ],
+      "steps": [
+        "Clarify goals and relevant health/accessibility constraints; avoid diagnosis.",
+        "Use safe, balanced, age-appropriate guidance; seek reputable current health sources and professional advice when needed.",
+        "Avoid restrictive diets, rapid weight loss, dangerous routines and unsupported treatment claims.",
+        "Suggest practical low-risk next steps and appropriate professional support."
+      ]
+    },
+    {
+      "id": "productivity",
+      "title": "Productivity, planning and organisation",
+      "keywords": [
+        "schedule",
+        "todo",
+        "to-do",
+        "checklist",
+        "organize",
+        "organise",
+        "prioritize",
+        "prioritise",
+        "decision",
+        "outline",
+        "task",
+        "tasks",
+        "calendar",
+        "workflow",
+        "process",
+        "productivity",
+        "organize ideas"
+      ],
+      "source_ids": [],
+      "stack_ids": [],
+      "commands": [
+        "//plan",
+        "//todo list",
+        "//schedule",
+        "//checklist",
+        "//decision"
+      ],
+      "steps": [
+        "Define desired outcome, deadline and constraints.",
+        "Break it into ordered tasks, dependencies and acceptance criteria.",
+        "Prioritise and draft a realistic schedule or checklist.",
+        "Distinguish the plan from execution; no external changes without commissioned, authorised connectors."
+      ]
     }
   ]
 }
