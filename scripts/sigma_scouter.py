@@ -38,7 +38,19 @@ def main() -> int:
     references.add_argument("kind", choices=["commands", "sources", "stack"])
     references.add_argument("--query", default="")
 
+    recommend = sub.add_parser("recommend", help="Find relevant links, workflows and prompts for a task")
+    recommend.add_argument("task")
+    export = sub.add_parser("export-references", help="Create a new SQLite catalogue snapshot")
+    export.add_argument("--db", type=Path, required=True)
+
     args = parser.parse_args()
+    if args.command == "recommend":
+        print(json.dumps(OwnerReferenceCatalog().recommend(args.task), indent=2, ensure_ascii=False))
+        return 0
+    if args.command == "export-references":
+        OwnerReferenceCatalog().export_sqlite(args.db)
+        print(f"Created catalogue snapshot: {args.db}")
+        return 0
     if args.command == "references":
         print(json.dumps(OwnerReferenceCatalog().list(args.kind, args.query), indent=2))
         return 0
