@@ -99,3 +99,16 @@ SIGMA_SCOUTER_SEARCH_URL=http://127.0.0.1:8080 python scripts/sigma_scouter.py s
 ```
 
 Scouter is a discovery and evidence function. Adoption remains subject to Sigma engineering, legal/licence and security gates.
+
+## Owner reference intake (issue #172)
+
+The separate `owner_reference.json` catalogues the 99 Sigma-specific shortcuts, 50 research websites and 31 stack candidates supplied by the owner. It cannot grant Scouter acceptance or live provider approval. Searches are read-only and local:
+
+```bash
+python scripts/sigma_scouter.py references commands --query research
+python scripts/sigma_scouter.py references sources --query science
+python scripts/sigma_scouter.py references stack --query retrieval
+printf '%s' '//research Compare current retrieval designs' | python scripts/sigma_owner_pa.py --stdin
+```
+
+The last command requires the existing configured private model. It provides advisory text only; it does not fetch a website, change a calendar, execute code, generate media or send a message. See `docs/SIGMA_OWNER_REFERENCE_ADOPTION.md` for rollout and gates.
