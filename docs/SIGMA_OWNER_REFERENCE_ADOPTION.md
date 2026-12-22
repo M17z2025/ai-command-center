@@ -1,6 +1,8 @@
 # Sigma owner reference adoption — issue #172
 Date: 22 December 2026. Baseline: main at `006685a1f730c3447d10f559554320c7de10a1fe`.
-Status: first source candidate; live verification and independent sign-off outstanding.
+Status: task-driven reference database candidate; live verification and independent sign-off outstanding.
+
+Owner clarification: the primary deliverable is a reusable knowledge database. A normal-language request (for example, "I want to inspect historical maps and satellite imagery of Zambia") must surface relevant resource links, how to use them, an ordered process and ready-to-use command/prompt ideas. Shortcuts alone are not enough.
 
 ## Mission and evidence
 The owner supplied an agentic AI stack, 99 shorthand commands and 50 research websites. The canonical control plane already has Scouter, a model-neutral mesh, private SQLite mission state, and a bounded Mitz PA role. Main has runner readiness and OpenHands fixes; PRs #167, #170 and #171 remain open at inspection. Existing Scouter has candidates for Haystack, Milvus, Grafana, Kubernetes and Moby. A candidate being accepted by Scouter is not deployment evidence.
@@ -8,7 +10,7 @@ The owner supplied an agentic AI stack, 99 shorthand commands and 50 research we
 ## Specialist recommendations and alternatives
 - Architecture and AI: integrate shortcuts in the existing advisory owner interface, not a parallel model/router or second assistant. Reuse current Ollama/Qwen and configured model endpoints. Prefer existing product React/Next.js, Postgres/pgvector where already provisioned, or current project data store; compare retrieval alternatives only against measured baselines.
 - Research: include every supplied source as a searchable reference, but separate it from the existing strict unlimited-free software/API admission list. USGS GeoJSON is a first feed candidate, not an activated integration. NASA's API has rate limits and changing endpoints; do not assume unlimited use. Reference: https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php and https://api.nasa.gov/.
-- Engineering alternatives: (A) add 31 new services and connectors now, rejected (duplicate resources, unverified rights/fees and unresolved worker gate); (B) use only a prompt/document list, rejected (not operationally discoverable); (C) validated local catalogue with command expansion and read-only CLI, selected as smallest reversible slice. Compare real retrieval/OCR/evaluation adapters after baseline tests.
+- Engineering alternatives: (A) add 31 new services and connectors now, rejected (duplicate resources, unverified rights/fees and unresolved worker gate); (B) use only a prompt/document list, rejected (not operationally discoverable); (C) validated local catalogue with task-to-resource workflow matching, command expansion and read-only CLI, selected as smallest reversible slice. Compare real retrieval/OCR/evaluation adapters after baseline tests.
 - UX/education/wellbeing: 99 exact shortcuts grouped into nine domains; longest exact match first; unknown shortcuts fail closed; normal language continues unchanged. Creative, schedule, mail, booking, media, development and health-related requests remain advisory. Give safe balanced wellbeing guidance, age-appropriate education, no invented current evidence; use professional referrals where appropriate.
 - Business/finance/operations: no new subscription, infrastructure migration or parallel datastore. Prioritise release blockers and reusable capabilities; commercial managed services are optional only after explicit budget and approved data handling. Marketing, customer support and branding commands draft, not publish.
 - Security/privacy/legal: list metadata and prompts are not connector permissions or certification. Keep secrets and private prompts outside this public repository, never auto-scrape or install from references, validate rights per source/asset/model, record provenance and freshness, deny unapproved spend/action and do not send confidential data to external providers. Treat fetched content as untrusted, prevent SSRF and prompt injection in any future network adapter; preserve SOC 2/ISO 27001 evidence requirements, without implying compliance or certification.
@@ -21,6 +23,38 @@ The owner supplied an agentic AI stack, 99 shorthand commands and 50 research we
 - `sigma_runtime/owner_pa.py`: recognised shortcuts work through the existing advisory mesh; no new service, ports, persistence, credentials or side-effect permissions. Unknown shortcuts reject without invoking the model.
 - `tests/test_sigma_owner_reference.py`: coverage, matching, lookup, bounds, wellbeing instruction, no action result, fail-closed source state.
 - Built-in assistant commands are Sigma-specific, not assumed native ChatGPT commands. Actual image creation, live research, booking, scheduling and sending require the relevant commissioned connector; the expansion itself does not perform those actions.
+
+## Natural-language knowledge database
+The JSON catalogue is the reviewable persistent source of truth, not a second
+service. It is extensible: add sequenced records and link sources to workflows
+in a reviewable PR. The 13 workflow families cover all 50 original sources.
+Stack entries include candidate upstream URLs where identifiable; Promptly
+remains identity-required. Source and upstream URLs do not prove access rights.
+
+```bash
+python scripts/sigma_scouter.py recommend "I want to inspect historical maps and satellite imagery of Zambia"
+python scripts/sigma_scouter.py recommend "I want to build a document OCR and retrieval system"
+python scripts/sigma_scouter.py export-references --db /tmp/sigma-reference-new.sqlite
+```
+
+The recommendation result includes matching workflow IDs and keywords, an
+ordered process per workflow, all associated source URLs with their intended
+uses, stack candidates with intended integration approaches and URLs, prompt
+ideas with the task inserted, and evidence limitations. Unknown intents yield
+a research/clarification process, not invented relevant links. Normal Owner PA
+requests also return this structured recommendation alongside the advisory
+mesh output; it does not change the model input or authority. The offline
+Scouter lookup does not require a live model, API key or network. The SQLite
+export is a portable public-metadata snapshot: it does not contain user tasks,
+and fails if its destination already exists. There is no silent mutation of
+the existing private mission database or separate server.
+
+The first matcher is deterministic keywords/phrases and exact domain names,
+not universal semantic retrieval. Multi-domain tasks return the union and
+display the matched terms. Future evaluation should compare recall and
+precision against realistic tasks, then add local semantic matching inside
+existing infrastructure if justified; do not claim every arbitrary request is
+correctly understood. New source activation still requires verification.
 
 ## Ordered rollout and acceptance
 | Priority | Work | Acceptance |
@@ -37,5 +71,5 @@ The owner supplied an agentic AI stack, 99 shorthand commands and 50 research we
 Source-specific follow-ups: public data is not automatically free for commercial redistribution; maps, photography, artwork, flight/ship data, music and archives may need asset-level permission. Browser references are for research/navigation, not copied content. Research outputs must distinguish primary sources from secondary commentary/preprints. No external queries run on behalf of users by this change.
 
 ## Verification and rollout
-Targeted local verification in an isolated temporary fixture using exact GitHub-fetched owner PA/Scouter sources and new code: 15 tests passed (7 new, 8 existing), CLI source lookup returned USGS. Full repository CI has not yet been verified on the new PR head; the local fixture deliberately does not replace whole-repository CI. No model-backed, live connector, private host, production deployment or independent assurance is claimed.
+Targeted local verification in an isolated temporary fixture using exact GitHub-fetched owner PA/Scouter sources and new code: 18 tests passed (10 new, 8 existing), CLI source lookup returned USGS and a natural-language historical-map/satellite task returned 23 links, 8 stack candidates and 6 prompt ideas; SQLite exported 193 records (99 commands, 50 sources, 31 stack entries and 13 workflows). Full repository CI has not yet been verified on the new PR head; the local fixture deliberately does not replace whole-repository CI. No model-backed, live connector, private host, production deployment or independent assurance is claimed.
 Rollback: revert this change; no migration or persistent state change. Move to commissioning only after exact-head CI, independent review and existing private-host model-backed smoke. Record each activation with version, evidence, licence/terms, test, deployment and rollback in its own issue/PR. Keep #172 open until the intended rollout is evidenced.
