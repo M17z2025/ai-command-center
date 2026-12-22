@@ -18,8 +18,8 @@ DEFAULT_CATALOG = ROOT / "headquarters" / "scouter" / "owner_reference.json"
 MAX_PROMPT = 3000
 SCOUTER_CATALOG = ROOT / "headquarters" / "scouter" / "catalog.yaml"
 COST_MODELS = {"free_reference", "open_source_self_hosted", "freemium", "paid_subscription", "paid_usage", "paid_quote", "unknown"}
-ENTRY_KINDS = {"link", "repository", "prompt"}
-PUBLIC_ENTRY_FIELDS = {"id", "kind", "name", "url", "platform", "prompt", "use", "how_to_use", "cost_model", "pricing_url", "checked_on", "workflow_ids", "tags", "visibility", "state", "provenance"}
+ENTRY_KINDS = {"link", "repository", "prompt", "model", "api"}
+PUBLIC_ENTRY_FIELDS = {"id", "kind", "name", "url", "platform", "prompt", "use", "how_to_use", "cost_model", "pricing_url", "checked_on", "workflow_ids", "tags", "visibility", "state", "provenance", "guide"}
 ADVISORY_BOUNDARY = (
     "Provide advisory text only. Do not claim to have executed external actions, "
     "booked travel, generated media, deployed code, sent messages, or changed accounts. "
@@ -132,6 +132,8 @@ class OwnerReferenceCatalog:
                     or not entry["workflow_ids"]
                     or not set(entry["workflow_ids"]).issubset(workflow_ids)):
                 raise ValueError("Entry requires tags and valid workflow IDs")
+            if "guide" in entry:
+                self._validate_guide(entry["guide"])
             date.fromisoformat(entry["checked_on"])
             if entry.get("pricing_url"):
                 self.canonical_url(entry["pricing_url"])
@@ -155,6 +157,83 @@ class OwnerReferenceCatalog:
                     parts = urlsplit(url).path.strip("/").split("/")
                     if urlsplit(url).hostname != "github.com" or len(parts) != 2 or not all(parts):
                         raise ValueError("Repository entries require the public GitHub repository root URL")
+
+    @classmethod
+    def _validate_guide(cls, guide: dict) -> None:
+        list_fields = {"advantages", "limitations", "setup_steps", "use_cases", "compatible_ai", "alternatives"}
+        if not isinstance(guide, dict) or set(guide) != list_fields | {"prompt_idea"}:
+            raise ValueError("Invalid resource guide fields")
+        for key in list_fields:
+            values = guide[key]
+            if not isinstance(values, list) or len(values) > 8 or (key != "alternatives" and not values):
+                raise ValueError("Invalid resource guide list")
+            for value in values:
+                if not isinstance(value, str) or not value.strip() or len(value) > 600:
+                    raise ValueError("Invalid resource guide value")
+                if key == "alternatives":
+                    cls.canonical_url(value)
+        if not isinstance(guide["prompt_idea"], str) or not 1 <= len(guide["prompt_idea"]) <= MAX_PROMPT:
+            raise ValueError("Invalid resource guide prompt")
+
+    def public_detail(self, identifier: str) -> dict:
+        """Exact resource lookup; no network access, fabricated claims or tool execution."""
+        if not isinstance(identifier, str) or not 1 <= len(identifier.strip()) <= 1024:
+            raise ValueError("Provide a resource name or URL")
+        identifier = identifier.strip()
+        try:
+            url = self.canonical_url(identifier)
+        except ValueError:
+            url = None
+        matches = []
+        for row in self._public_records():
+            if url and row.get("url"):
+                try:
+                    match = self.canonical_url(row["url"]) == url
+                except ValueError:
+                    match = False
+            else:
+                match = row.get("name", "").casefold() == identifier.casefold()
+            if match:
+                matches.append(row)
+        if not matches:
+            raise ValueError("Resource not found")
+        # Same resource may be indexed in multiple layers; never silently select
+        # among distinct prompt/technology records sharing a display name.
+        if len(matches) > 1:
+            preferred = [r for r in matches if "guide" in r]
+            if len(preferred) == 1 and url:
+                matches = preferred
+            else:
+                raise ValueError("Ambiguous resource; specify the exact URL or search results")
+        resource = self._public_projection(matches[0])
+        guide = resource.pop("guide", None)
+        if guide is None:
+            guide = {
+                "advantages": [], "limitations": ["Feature, cost, rights and security evidence require review."],
+                "setup_steps": [resource.get("how_to_use") or "Read the process and identify prerequisites.",
+                                "Check the current official instructions; start with a non-sensitive test."],
+                "use_cases": [resource.get("use", "Review the resource for your task.")],
+                "compatible_ai": [], "alternatives": [],
+                "prompt_idea": resource.get("prompt") or
+                    "Help me evaluate this reference for [task]. Use the official documentation, list prerequisites, "
+                    "costs, risks and a reversible test. Do not assume compatibility or execute commands.",
+            }
+            status = "GUIDANCE_TEMPLATE_NEEDS_REVIEW"
+        else:
+            status = "EDITORIAL_GUIDE_NOT_EXECUTION_VERIFIED"
+        return {"state": "PUBLIC_CATALOGUE_PREVIEW", "resource": resource,
+                "guide_status": status, "guide": guide,
+                "source_checked_on": resource.get("checked_on"),
+                "independently_tested": False,
+                "caveat": "Source check and editorial guidance do not prove current pricing, licence, safety, "
+                          "availability, compatibility or successful installation. Compare alternatives against your requirements."}
+
+    @staticmethod
+    def _public_projection(row: dict) -> dict:
+        allowed = {"kind", "name", "url", "use", "how_to_use", "cost_model", "pricing_url",
+                   "checked_on", "platform", "prompt", "process", "tags", "state",
+                   "provenance", "licence_recorded", "guide"}
+        return {key: copy.deepcopy(value) for key, value in row.items() if key in allowed}
 
     @staticmethod
     def _cost_matches(model: str, cost: str) -> bool:
@@ -257,7 +336,7 @@ class OwnerReferenceCatalog:
                           for w in result["workflows"]],
             "resources": [item for item in resources if item["kind"] != "prompt"],
             "prompts": prompts,
-            "prompt_ideas": [{"purpose": p["purpose"], "prompt": p["purpose"] + ". Task: " + task.strip()}
+            "prompt_ideas": [{"purpose": p["purpose"], "prompt": p["purpose"] + ". " + ADVISORY_BOUNDARY + (WELLNESS_BOUNDARY if p["command"] in {c["command"] for c in self.commands if c["category"] == "wellness"} else "") + "Task: " + task.strip()}
                              for p in result["prompt_ideas"]],
             "caveat": "Reference-only recommendations. Free reference means viewing information, not unlimited service access. "
                       "Free and paid plans, platform access, licences and suitability must be checked before use. "
@@ -265,14 +344,7 @@ class OwnerReferenceCatalog:
         }
 
 
-    def public_search(self, query: str = "", *, kind: str = "all", cost: str = "all",
-                      platform: str = "", limit: int = 25, offset: int = 0) -> dict:
-        """Search the single curated reference index; no external crawling or user storage."""
-        if (not isinstance(query, str) or len(query) > MAX_PROMPT
-                or kind not in {"all", "link", "repository", "prompt", "tool", "workflow"}
-                or cost not in {"all", "free", "paid", "unknown"}
-                or not 1 <= limit <= 100 or offset < 0):
-            raise ValueError("Invalid public search parameters")
+    def _public_records(self) -> list[dict]:
         records = [copy.deepcopy(e) for e in self.entries]
         records.extend(self.scouter_repositories())
         records.extend({"kind": "link", "name": urlsplit(x["url"]).hostname,
@@ -286,7 +358,7 @@ class OwnerReferenceCatalog:
                         "cost_model": "unknown", "state": "REFERENCE_ONLY_UNVERIFIED", "tags": x["layers"]}
                        for x in self.data["stack"])
         records.extend({"kind": "prompt", "name": x["command"].removeprefix("//").title(),
-                        "platform": "Any AI assistant", "prompt": x["task"] + ". Task: [your task]",
+                        "platform": "Any AI assistant", "prompt": x["task"] + ". " + (WELLNESS_BOUNDARY if x["category"] == "wellness" else "") + "Task: [your task]",
                         "use": x["task"], "how_to_use": "Replace the placeholder, then edit for context and verify the response.",
                         "cost_model": "free_reference", "state": "REFERENCE_ONLY_UNVERIFIED", "tags": [x["category"]]}
                        for x in self.commands)
@@ -296,10 +368,17 @@ class OwnerReferenceCatalog:
                                          "an appropriate approved model and tool routing") for step in w["steps"]],
                         "cost_model": "free_reference", "state": "REFERENCE_ONLY_UNVERIFIED", "tags": w["keywords"]}
                        for w in self.workflows)
-        # Public projection is field allowlisted, never exposes internal candidate decisions or held records.
-        allowed = {"kind", "name", "url", "use", "how_to_use", "cost_model", "pricing_url",
-                   "checked_on", "platform", "prompt", "process", "tags", "state",
-                   "provenance", "licence_recorded"}
+        return records
+
+    def public_search(self, query: str = "", *, kind: str = "all", cost: str = "all",
+                      platform: str = "", limit: int = 25, offset: int = 0) -> dict:
+        """Search the single curated reference index; no external crawling or user storage."""
+        if (not isinstance(query, str) or len(query) > MAX_PROMPT
+                or kind not in {"all", "link", "repository", "prompt", "tool", "workflow", "model", "api"}
+                or cost not in {"all", "free", "paid", "unknown"}
+                or not 1 <= limit <= 100 or offset < 0):
+            raise ValueError("Invalid public search parameters")
+        records = self._public_records()
         words = re.findall(r"[\w.-]+", query.casefold())
         ranked = []
         seen = set()
@@ -322,7 +401,7 @@ class OwnerReferenceCatalog:
             if key in seen:
                 continue
             seen.add(key)
-            ranked.append((score, {key: value for key, value in row.items() if key in allowed}))
+            ranked.append((score, self._public_projection(row)))
         ranked.sort(key=lambda row: (-row[0], row[1]["name"].casefold(), row[1]["kind"]))
         return {"state": "PUBLIC_CATALOGUE_PREVIEW", "total": len(ranked),
                 "offset": offset, "limit": limit, "results": [row[1] for row in ranked[offset:offset+limit]],
