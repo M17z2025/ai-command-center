@@ -121,3 +121,17 @@ python scripts/sigma_scouter.py export-references --db /tmp/sigma-reference-new.
 ```
 
 The result shows the matched process, all associated links with intended uses, candidate stack tools, and task-specific prompt ideas. The catalogue is searchable without a model or network. The SQLite snapshot contains only reference records, never private tasks; the canonical extensible JSON stays in Git. Existing Sigma Owner PA returns the same structured recommendations alongside its advice. Unknown tasks fall back to clarification/research, and no link is automatically visited or authorised.
+
+## Unified public AI/development knowledge search
+
+The owner wants a curated public wiki/search tool, not a second Sigma runtime or a raw directory scrape. `owner_reference.json` is the extensible source for reference links, prompt templates, user-facing workflows and additional repository candidates. Existing canonical Scouter repository records are federated read-only (no duplicated admission ledger), projecting only public-safe metadata. The private operational admission policy remains strict; paid tools may be described for public comparison but never automatically purchased/activated.
+
+```bash
+python scripts/sigma_scouter.py public-search "qwen" --kind repository
+python scripts/sigma_scouter.py public-search "document" --kind prompt --platform Claude
+python scripts/sigma_scouter.py public-recommend "I want to compare AI tools for design" --cost all
+python scripts/sigma_scouter.py references repositories
+python scripts/sigma_scouter.py stage-intake --batch public-candidates.json --output candidate-catalogue.json --confirm-public-only
+```
+
+Intake stages a new reviewable file, requires public metadata and valid workflows/tags, normalises URLs and rejects duplicates, credentials, query strings, private-looking hosts, and existing Scouter repository links. It does not overwrite the catalogue or publish anything. A reviewer must verify actual public availability, provenance, copyright/terms, model/data licences, privacy, maintenance, quality, prices/quotas and safety; commit only the approved reference metadata to a PR. Do not put private repository links, customer data, confidential prompts, API keys or internal project context in this public repository. See the public product brief below. No public HTTP endpoint or deployable user frontend is live yet.
