@@ -4187,6 +4187,937 @@
       "visibility": "public_candidate",
       "state": "REFERENCE_ONLY_UNVERIFIED",
       "provenance": "Public website reviewed; listed third-party resources require independent verification."
+    },
+    {
+      "kind": "repository",
+      "name": "Firecrawl",
+      "url": "https://github.com/firecrawl/firecrawl",
+      "use": "Convert permitted website content into structured input for AI research.",
+      "how_to_use": "Compare local, self-hosted and managed options using a page you control.",
+      "cost_model": "unknown",
+      "pricing_url": null,
+      "checked_on": "2026-12-22",
+      "workflow_ids": [
+        "documents",
+        "discovery"
+      ],
+      "tags": [
+        "web",
+        "crawl",
+        "extraction",
+        "research"
+      ],
+      "provenance": "Public GitHub search and upstream README inspected on 22 December 2026; editorial reference, not adoption approval.",
+      "guide": {
+        "advantages": [
+          "Browser-oriented extraction can simplify ingestion.",
+          "Multiple execution modes let teams choose where processing occurs."
+        ],
+        "limitations": [
+          "Cloud features and local capabilities differ; verify licence, compute and usage charges.",
+          "Respect source rights, crawler rules and consent."
+        ],
+        "setup_steps": [
+          "Review the upstream local/self-hosted installation instructions and pin a reviewed release.",
+          "Test an owned page, validate output and remove sensitive content.",
+          "Set domain restrictions, time and rate limits before expanding."
+        ],
+        "use_cases": [
+          "Document ingestion from a permitted site",
+          "Research knowledge-base ingestion"
+        ],
+        "compatible_ai": [
+          "AI assistants via separately configured supported MCP/client interfaces; verify version and access"
+        ],
+        "alternatives": [
+          "https://github.com/unclecode/crawl4ai"
+        ],
+        "prompt_idea": "Design a bounded ingestion test for my own website. Compare local and hosted Firecrawl, identify permissions, cost, extraction accuracy and a safe rollback."
+      },
+      "id": 88,
+      "visibility": "public_candidate",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "kind": "repository",
+      "name": "Crawl4AI",
+      "url": "https://github.com/unclecode/crawl4ai",
+      "use": "Collect and transform pages into text or structured data for a retrieval pipeline.",
+      "how_to_use": "Use the upstream self-hosting guide on an approved public or owned test site.",
+      "cost_model": "unknown",
+      "pricing_url": null,
+      "checked_on": "2026-12-22",
+      "workflow_ids": [
+        "documents",
+        "discovery"
+      ],
+      "tags": [
+        "crawler",
+        "web",
+        "extraction",
+        "rag"
+      ],
+      "provenance": "Public GitHub search and upstream README inspected on 22 December 2026; editorial reference, not adoption approval.",
+      "guide": {
+        "advantages": [
+          "Self-hosting can keep page-processing infrastructure under operator control.",
+          "Structured extraction is useful for normalising permitted sources."
+        ],
+        "limitations": [
+          "Hosted credits are limited; self-hosted use still requires compute.",
+          "Browser extraction can fail on dynamic pages; access rules still apply."
+        ],
+        "setup_steps": [
+          "Read the Python/Docker setup for a pinned release.",
+          "Run a single approved URL with no credentials.",
+          "Check completeness, resource use and rate/permission rules before batch collection."
+        ],
+        "use_cases": [
+          "Building a research index",
+          "Extracting owned documentation"
+        ],
+        "compatible_ai": [
+          "Model-independent ingestion; optional integrations need separate validation"
+        ],
+        "alternatives": [
+          "https://github.com/firecrawl/firecrawl"
+        ],
+        "prompt_idea": "Plan a Crawl4AI extraction pilot on permitted pages. Specify a schema, crawl scope, deduplication and failure tests without bypassing site controls."
+      },
+      "id": 89,
+      "visibility": "public_candidate",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "kind": "repository",
+      "name": "Microsoft AI Agents for Beginners",
+      "url": "https://github.com/microsoft/ai-agents-for-beginners",
+      "use": "Structured learning material for designing and evaluating AI agents.",
+      "how_to_use": "Study one lesson at a time and run reviewed sample notebooks with a sandbox account.",
+      "cost_model": "free_reference",
+      "pricing_url": null,
+      "checked_on": "2026-12-22",
+      "workflow_ids": [
+        "education",
+        "discovery"
+      ],
+      "tags": [
+        "ai agents",
+        "course",
+        "learning",
+        "education"
+      ],
+      "provenance": "Public GitHub search and upstream README inspected on 22 December 2026; editorial reference, not adoption approval.",
+      "guide": {
+        "advantages": [
+          "Progressive examples connect concepts with code."
+        ],
+        "limitations": [
+          "Some notebook examples use cloud services that can incur charges.",
+          "Training examples are not production blueprints."
+        ],
+        "setup_steps": [
+          "Open the course README and select a beginner lesson.",
+          "Read prerequisites before running any sample.",
+          "Use non-sensitive examples and review outcomes against the lesson objectives."
+        ],
+        "use_cases": [
+          "Developer onboarding",
+          "Agent orchestration fundamentals"
+        ],
+        "compatible_ai": [
+          "Microsoft Agent Framework and compatible model endpoints in documented examples"
+        ],
+        "alternatives": [
+          "https://github.com/dair-ai/Prompt-Engineering-Guide"
+        ],
+        "prompt_idea": "Create a four-week learning plan using this course. Include small exercises, evidence of mastery, and alternatives to paid cloud requirements."
+      },
+      "id": 90,
+      "visibility": "public_candidate",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "kind": "repository",
+      "name": "Puppeteer",
+      "url": "https://github.com/puppeteer/puppeteer",
+      "use": "Programmatic browser control for web testing and automation.",
+      "how_to_use": "Test an application you own using the current browser setup instructions.",
+      "cost_model": "unknown",
+      "pricing_url": null,
+      "checked_on": "2026-12-22",
+      "workflow_ids": [
+        "development",
+        "discovery"
+      ],
+      "tags": [
+        "browser",
+        "testing",
+        "javascript",
+        "automation"
+      ],
+      "provenance": "Public GitHub search and upstream README inspected on 22 December 2026; editorial reference, not adoption approval.",
+      "guide": {
+        "advantages": [
+          "JavaScript browser control supports repeatable page tests.",
+          "Can automate screenshots and interaction checks."
+        ],
+        "limitations": [
+          "Browser binaries and launch settings must match the environment.",
+          "Automation can be brittle with changing selectors."
+        ],
+        "setup_steps": [
+          "Choose puppeteer or puppeteer-core based on browser provisioning needs.",
+          "Pin reviewed dependency and browser versions in an isolated Node project.",
+          "Test one owned page, assert outcomes and close the browser."
+        ],
+        "use_cases": [
+          "Regression tests",
+          "Screenshot evidence for owned applications"
+        ],
+        "compatible_ai": [
+          "No direct AI model integration required"
+        ],
+        "alternatives": [
+          "https://github.com/microsoft/playwright",
+          "https://github.com/ChromeDevTools/chrome-devtools-mcp"
+        ],
+        "prompt_idea": "Write an acceptance-test plan using Puppeteer for my own app. Include stable selectors, assertions, timeouts, screenshots and explicit failure handling."
+      },
+      "id": 91,
+      "visibility": "public_candidate",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "kind": "repository",
+      "name": "Hoppscotch",
+      "url": "https://github.com/hoppscotch/hoppscotch",
+      "use": "Interactive API request development and debugging.",
+      "how_to_use": "Create a collection of safe requests against an owned test API.",
+      "cost_model": "unknown",
+      "pricing_url": null,
+      "checked_on": "2026-12-22",
+      "workflow_ids": [
+        "development",
+        "discovery"
+      ],
+      "tags": [
+        "api",
+        "testing",
+        "developer tools"
+      ],
+      "provenance": "Public GitHub search and upstream README inspected on 22 December 2026; editorial reference, not adoption approval.",
+      "guide": {
+        "advantages": [
+          "Interactive request editing is convenient for exploring API contracts."
+        ],
+        "limitations": [
+          "Check current edition/hosting limitations and team features.",
+          "Saved requests must not expose secret tokens."
+        ],
+        "setup_steps": [
+          "Review official documentation and choose approved local or hosted use.",
+          "Create a read-only request to your sandbox API.",
+          "Check response status, schema and error cases; use private variables for credentials."
+        ],
+        "use_cases": [
+          "API acceptance testing",
+          "Reproducing integration failures"
+        ],
+        "compatible_ai": [
+          "No AI model required"
+        ],
+        "alternatives": [
+          "https://github.com/httpie/cli"
+        ],
+        "prompt_idea": "Design a Hoppscotch collection for my staging API. Cover successful reads, invalid requests and authorization failures; never include real credentials."
+      },
+      "id": 92,
+      "visibility": "public_candidate",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "kind": "repository",
+      "name": "ShellCheck",
+      "url": "https://github.com/koalaman/shellcheck",
+      "use": "Detect likely shell scripting mistakes using static analysis.",
+      "how_to_use": "Run the documented analyser against an owned shell script and review warnings.",
+      "cost_model": "unknown",
+      "pricing_url": null,
+      "checked_on": "2026-12-22",
+      "workflow_ids": [
+        "development",
+        "discovery"
+      ],
+      "tags": [
+        "bash",
+        "static analysis",
+        "ci"
+      ],
+      "provenance": "Public GitHub search and upstream README inspected on 22 December 2026; editorial reference, not adoption approval.",
+      "guide": {
+        "advantages": [
+          "Identifies common quoting, expansion and portability mistakes before execution."
+        ],
+        "limitations": [
+          "Static analysis does not prove runtime correctness.",
+          "Review GPL obligations if distributing the tool or modified versions."
+        ],
+        "setup_steps": [
+          "Install a reviewed distribution package or published release.",
+          "Run ShellCheck against a non-sensitive script.",
+          "Fix findings with regression tests and add the check to CI."
+        ],
+        "use_cases": [
+          "CI quality checks",
+          "Reviewing deployment scripts"
+        ],
+        "compatible_ai": [
+          "No AI model required"
+        ],
+        "alternatives": [
+          "https://github.com/rhysd/actionlint",
+          "https://github.com/astral-sh/ruff"
+        ],
+        "prompt_idea": "Review my shell script for reliability and portability. Explain ShellCheck findings, propose minimal fixes, and provide regression tests."
+      },
+      "id": 93,
+      "visibility": "public_candidate",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "kind": "repository",
+      "name": "DevDocs",
+      "url": "https://github.com/freeCodeCamp/devdocs",
+      "use": "Search programming API documentation in a central interface.",
+      "how_to_use": "Choose the documentation sets for the versions you use; verify information upstream.",
+      "cost_model": "free_reference",
+      "pricing_url": null,
+      "checked_on": "2026-12-22",
+      "workflow_ids": [
+        "development",
+        "discovery"
+      ],
+      "tags": [
+        "documentation",
+        "developer tools",
+        "reference"
+      ],
+      "provenance": "Public GitHub search and upstream README inspected on 22 December 2026; editorial reference, not adoption approval.",
+      "guide": {
+        "advantages": [
+          "Reduces navigation between unrelated language and library reference sites."
+        ],
+        "limitations": [
+          "The repository requests maintainers; verify current update cadence.",
+          "Individual documentation sets have separate rights and can lag releases."
+        ],
+        "setup_steps": [
+          "Open the hosted reference or review self-hosting requirements.",
+          "Enable only the documentation sets you need.",
+          "Cross-check important API signatures with the exact version's primary docs."
+        ],
+        "use_cases": [
+          "Learning unfamiliar libraries",
+          "Looking up parameters while coding"
+        ],
+        "compatible_ai": [
+          "No AI model required"
+        ],
+        "alternatives": [
+          "https://github.com/upstash/context7"
+        ],
+        "prompt_idea": "Using the official documentation for [library version], explain the API I need, show a minimal example and flag differences from previous versions."
+      },
+      "id": 94,
+      "visibility": "public_candidate",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "kind": "repository",
+      "name": "HTTPie CLI",
+      "url": "https://github.com/httpie/cli",
+      "use": "Send and inspect HTTP requests from a terminal.",
+      "how_to_use": "Try a documented read-only request against your development API.",
+      "cost_model": "unknown",
+      "pricing_url": null,
+      "checked_on": "2026-12-22",
+      "workflow_ids": [
+        "development",
+        "discovery"
+      ],
+      "tags": [
+        "api",
+        "command line",
+        "http",
+        "testing"
+      ],
+      "provenance": "Public GitHub search and upstream README inspected on 22 December 2026; editorial reference, not adoption approval.",
+      "guide": {
+        "advantages": [
+          "Readable command syntax makes simple API checks easy to reproduce."
+        ],
+        "limitations": [
+          "Session files and shell history can retain secrets.",
+          "Command success alone does not prove business-level correctness."
+        ],
+        "setup_steps": [
+          "Install a reviewed CLI package using upstream instructions.",
+          "Use a harmless GET on your own sandbox API.",
+          "Assert status and JSON fields; handle credentials through an approved secret mechanism."
+        ],
+        "use_cases": [
+          "Smoke checks",
+          "Debugging HTTP responses"
+        ],
+        "compatible_ai": [
+          "No AI model required"
+        ],
+        "alternatives": [
+          "https://github.com/hoppscotch/hoppscotch"
+        ],
+        "prompt_idea": "Create reproducible HTTPie tests for [owned endpoint]. Include expected HTTP status, response schema and safe credential handling."
+      },
+      "id": 95,
+      "visibility": "public_candidate",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "kind": "repository",
+      "name": "Refine Core",
+      "url": "https://github.com/refinedev/refine",
+      "use": "React framework for data-heavy interfaces and admin applications.",
+      "how_to_use": "Build a small CRUD prototype with a mock data provider before integrating real data.",
+      "cost_model": "unknown",
+      "pricing_url": null,
+      "checked_on": "2026-12-22",
+      "workflow_ids": [
+        "development",
+        "discovery"
+      ],
+      "tags": [
+        "react",
+        "frontend",
+        "crud",
+        "dashboard"
+      ],
+      "provenance": "Public GitHub search and upstream README inspected on 22 December 2026; editorial reference, not adoption approval.",
+      "guide": {
+        "advantages": [
+          "Separates application data logic from the selected UI library."
+        ],
+        "limitations": [
+          "Authentication and permissions still require server-side enforcement.",
+          "Verify current packages, edition and integration costs."
+        ],
+        "setup_steps": [
+          "Read the current quickstart and choose compatible React dependencies.",
+          "Prototype a list and edit workflow with synthetic records.",
+          "Implement backend authorization, validation and accessibility tests."
+        ],
+        "use_cases": [
+          "Internal management dashboards",
+          "Data administration interfaces"
+        ],
+        "compatible_ai": [
+          "No AI model required; coding assistants can help with implementation"
+        ],
+        "alternatives": [
+          "https://github.com/appsmithorg/appsmith"
+        ],
+        "prompt_idea": "Design a Refine CRUD dashboard for [data]. Include role boundaries, validation, responsive accessibility and end-to-end tests."
+      },
+      "id": 96,
+      "visibility": "public_candidate",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "kind": "repository",
+      "name": "LangGraph",
+      "url": "https://github.com/langchain-ai/langgraph",
+      "use": "Define stateful AI workflows with explicit transitions and persistence.",
+      "how_to_use": "Start with a deterministic graph and add model calls only after testing state transitions.",
+      "cost_model": "unknown",
+      "pricing_url": null,
+      "checked_on": "2026-12-22",
+      "workflow_ids": [
+        "retrieval",
+        "discovery"
+      ],
+      "tags": [
+        "agents",
+        "orchestration",
+        "rag",
+        "state"
+      ],
+      "provenance": "Public GitHub search and upstream README inspected on 22 December 2026; editorial reference, not adoption approval.",
+      "guide": {
+        "advantages": [
+          "Explicit graph state can support debugging and interruption.",
+          "Human checkpoints can constrain consequential steps."
+        ],
+        "limitations": [
+          "Persistence and model integrations need separate security and cost assessment.",
+          "Complex graph topology can introduce loops and hard-to-test failure cases."
+        ],
+        "setup_steps": [
+          "Review the Python package quickstart for a pinned version.",
+          "Define states and a bounded transition graph; test with fake model responses.",
+          "Add a reviewed model adapter, retry limits and human approval where needed."
+        ],
+        "use_cases": [
+          "Multi-step document assistant",
+          "Human-reviewed agent workflow"
+        ],
+        "compatible_ai": [
+          "Model providers via separately tested adapters; no universal compatibility claim"
+        ],
+        "alternatives": [
+          "https://github.com/langchain-ai/deepagents",
+          "https://github.com/temporalio/temporal"
+        ],
+        "prompt_idea": "Design a bounded LangGraph workflow for [task]. Specify state, transitions, stopping rules, model adapters, human approval and failure tests."
+      },
+      "id": 97,
+      "visibility": "public_candidate",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "kind": "repository",
+      "name": "LlamaIndex",
+      "url": "https://github.com/run-llama/llama_index",
+      "use": "Framework for document-based AI applications and retrievable context.",
+      "how_to_use": "Index a small synthetic document set and compare retrieval results against expected references.",
+      "cost_model": "unknown",
+      "pricing_url": null,
+      "checked_on": "2026-12-22",
+      "workflow_ids": [
+        "retrieval",
+        "discovery"
+      ],
+      "tags": [
+        "rag",
+        "documents",
+        "index",
+        "retrieval"
+      ],
+      "provenance": "Public GitHub search and upstream README inspected on 22 December 2026; editorial reference, not adoption approval.",
+      "guide": {
+        "advantages": [
+          "Connects document retrieval and model-facing application components."
+        ],
+        "limitations": [
+          "Hosted parsing and inference can incur charges; upstream focus has shifted toward parsing products.",
+          "Retrieval quality and citation accuracy require independent evaluation."
+        ],
+        "setup_steps": [
+          "Choose a documented core version and specific ingestion/model integrations.",
+          "Load non-sensitive sample documents, then define answerable evaluation questions.",
+          "Check source citations, latency and retrieval quality before enabling real data."
+        ],
+        "use_cases": [
+          "Document search",
+          "Evidence-linked Q&A"
+        ],
+        "compatible_ai": [
+          "Model-specific integrations selected and tested separately"
+        ],
+        "alternatives": [
+          "https://github.com/deepset-ai/haystack",
+          "https://github.com/HKUDS/LightRAG"
+        ],
+        "prompt_idea": "Design a LlamaIndex evaluation for [document collection]. Define expected citations, retrieval metrics, cost budget and privacy safeguards."
+      },
+      "id": 98,
+      "visibility": "public_candidate",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "kind": "repository",
+      "name": "Context7",
+      "url": "https://github.com/upstash/context7",
+      "use": "Supply coding assistants with documentation for particular library versions.",
+      "how_to_use": "Review the documented client configuration and test against a known API version.",
+      "cost_model": "unknown",
+      "pricing_url": null,
+      "checked_on": "2026-12-22",
+      "workflow_ids": [
+        "development",
+        "discovery"
+      ],
+      "tags": [
+        "mcp",
+        "documentation",
+        "coding agents",
+        "developer tools"
+      ],
+      "provenance": "Public GitHub search and upstream README inspected on 22 December 2026; editorial reference, not adoption approval.",
+      "guide": {
+        "advantages": [
+          "Version-aware documentation can reduce stale API suggestions."
+        ],
+        "limitations": [
+          "External documentation access and account features may have limits.",
+          "Review data transmitted from the agent and do not expose private code."
+        ],
+        "setup_steps": [
+          "Choose the supported client setup from the upstream docs.",
+          "Configure only the documentation capability and necessary permissions.",
+          "Ask for a version-specific example and verify against the official reference."
+        ],
+        "use_cases": [
+          "Dependency upgrades",
+          "Framework API lookup"
+        ],
+        "compatible_ai": [
+          "Claude, Cursor, OpenCode and other documented MCP clients; plan/version requirements apply"
+        ],
+        "alternatives": [
+          "https://github.com/freeCodeCamp/devdocs",
+          "https://registry.modelcontextprotocol.io/"
+        ],
+        "prompt_idea": "Use current documentation for [library version] to solve [task]; cite the relevant APIs and mark anything you could not verify."
+      },
+      "id": 99,
+      "visibility": "public_candidate",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "kind": "repository",
+      "name": "Chrome DevTools MCP",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "use": "Expose browser debugging and performance inspection to compatible coding agents.",
+      "how_to_use": "Use a disposable browser profile on an owned staging app.",
+      "cost_model": "unknown",
+      "pricing_url": null,
+      "checked_on": "2026-12-22",
+      "workflow_ids": [
+        "development",
+        "discovery"
+      ],
+      "tags": [
+        "mcp",
+        "browser",
+        "debugging",
+        "performance"
+      ],
+      "provenance": "Public GitHub search and upstream README inspected on 22 December 2026; editorial reference, not adoption approval.",
+      "guide": {
+        "advantages": [
+          "Combines browser inspection and automation for reproducing UI bugs."
+        ],
+        "limitations": [
+          "MCP clients can see browser content; do not attach a profile with private sessions.",
+          "Review telemetry and network settings before use."
+        ],
+        "setup_steps": [
+          "Review upstream client setup, browser requirements and privacy settings.",
+          "Start a sandbox browser against an approved staging URL.",
+          "Allow least-privilege actions, collect console evidence and close the session."
+        ],
+        "use_cases": [
+          "Investigating failed UI interactions",
+          "Performance investigation on owned sites"
+        ],
+        "compatible_ai": [
+          "Compatible MCP clients such as Claude, Cursor and Copilot; verify current setup"
+        ],
+        "alternatives": [
+          "https://github.com/puppeteer/puppeteer",
+          "https://github.com/microsoft/playwright"
+        ],
+        "prompt_idea": "Investigate [owned staging UI problem] using browser evidence. Inspect console/network failures, preserve screenshots, and propose fixes without modifying production."
+      },
+      "id": 100,
+      "visibility": "public_candidate",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "kind": "repository",
+      "name": "LightRAG",
+      "url": "https://github.com/HKUDS/LightRAG",
+      "use": "Explore retrieval using graph-related context alongside text-based techniques.",
+      "how_to_use": "Compare a small document corpus with a baseline retrieval method.",
+      "cost_model": "unknown",
+      "pricing_url": null,
+      "checked_on": "2026-12-22",
+      "workflow_ids": [
+        "retrieval",
+        "discovery"
+      ],
+      "tags": [
+        "rag",
+        "graph",
+        "retrieval"
+      ],
+      "provenance": "Public GitHub search and upstream README inspected on 22 December 2026; editorial reference, not adoption approval.",
+      "guide": {
+        "advantages": [
+          "Graph-aware context offers an additional retrieval design to evaluate."
+        ],
+        "limitations": [
+          "Index construction and model calls consume resources.",
+          "Do not assume benchmark results transfer to your documents."
+        ],
+        "setup_steps": [
+          "Review current Python setup and storage/model dependencies.",
+          "Index a synthetic corpus and prepare questions with known answers.",
+          "Compare accuracy, evidence and latency against a simpler baseline."
+        ],
+        "use_cases": [
+          "Research document discovery",
+          "Multi-entity knowledge retrieval"
+        ],
+        "compatible_ai": [
+          "Specific local or hosted model adapters require validation"
+        ],
+        "alternatives": [
+          "https://github.com/run-llama/llama_index",
+          "https://github.com/deepset-ai/haystack"
+        ],
+        "prompt_idea": "Compare LightRAG with a basic search baseline for [corpus]. Design a reproducible test for answer accuracy, citations, latency and cost."
+      },
+      "id": 101,
+      "visibility": "public_candidate",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "kind": "repository",
+      "name": "PageIndex",
+      "url": "https://github.com/VectifyAI/PageIndex",
+      "use": "Explore structured document retrieval without relying solely on vector similarity.",
+      "how_to_use": "Test a long document whose sections and citations are known.",
+      "cost_model": "unknown",
+      "pricing_url": null,
+      "checked_on": "2026-12-22",
+      "workflow_ids": [
+        "documents",
+        "discovery"
+      ],
+      "tags": [
+        "rag",
+        "document retrieval",
+        "pdf"
+      ],
+      "provenance": "Public GitHub search and upstream README inspected on 22 December 2026; editorial reference, not adoption approval.",
+      "guide": {
+        "advantages": [
+          "Document structure provides a different retrieval signal worth comparing."
+        ],
+        "limitations": [
+          "Local and cloud modes differ; model/API costs and document privacy need review.",
+          "Publisher benchmarks are not independent proof of suitability."
+        ],
+        "setup_steps": [
+          "Check current SDK documentation and choose local or approved cloud mode.",
+          "Use a non-sensitive PDF with clear structure and a gold-standard question set.",
+          "Measure page selection, evidence accuracy and processing costs."
+        ],
+        "use_cases": [
+          "Evidence review in long documents",
+          "Comparing retrieval methods"
+        ],
+        "compatible_ai": [
+          "Requires a supported model configuration; exact compatibility needs validation"
+        ],
+        "alternatives": [
+          "https://github.com/HKUDS/LightRAG",
+          "https://github.com/run-llama/llama_index"
+        ],
+        "prompt_idea": "Evaluate PageIndex for [document task]. Compare page-based retrieval with vector search using identical test questions, citations and budget limits."
+      },
+      "id": 102,
+      "visibility": "public_candidate",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "kind": "repository",
+      "name": "Mem0",
+      "url": "https://github.com/mem0ai/mem0",
+      "use": "Explore persistent memory for AI assistants across interactions.",
+      "how_to_use": "Prototype memory extraction and retrieval using synthetic conversations.",
+      "cost_model": "unknown",
+      "pricing_url": null,
+      "checked_on": "2026-12-22",
+      "workflow_ids": [
+        "retrieval",
+        "discovery"
+      ],
+      "tags": [
+        "ai memory",
+        "personalisation",
+        "agents"
+      ],
+      "provenance": "Public GitHub search and upstream README inspected on 22 December 2026; editorial reference, not adoption approval.",
+      "guide": {
+        "advantages": [
+          "Separating memory from model calls allows explicit memory evaluation."
+        ],
+        "limitations": [
+          "Hosted and SDK capabilities differ; model and storage costs require assessment.",
+          "Memory can retain sensitive or incorrect information; deletion, consent and isolation must be tested."
+        ],
+        "setup_steps": [
+          "Review current SDK and storage choices.",
+          "Use fabricated conversations to test extraction and retrieval.",
+          "Verify tenant boundaries, correction/deletion and stale-memory handling before real use."
+        ],
+        "use_cases": [
+          "Preference recall in an assistant",
+          "Long-running task context"
+        ],
+        "compatible_ai": [
+          "Model and storage adapters must be selected and tested"
+        ],
+        "alternatives": [
+          "https://github.com/getzep/graphiti",
+          "https://github.com/langchain-ai/langgraph"
+        ],
+        "prompt_idea": "Plan a privacy-first Mem0 pilot with synthetic users. Include consent, editing/deletion, access isolation, accuracy tests and retention limits."
+      },
+      "id": 103,
+      "visibility": "public_candidate",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "kind": "link",
+      "name": "Future Tools",
+      "url": "https://futuretools.io/",
+      "use": "Discover emerging AI products and editorial coverage.",
+      "how_to_use": "Use the topic filters and publisher links to find candidates, then verify each on its official site.",
+      "cost_model": "free_reference",
+      "pricing_url": null,
+      "checked_on": "2026-12-22",
+      "workflow_ids": [
+        "discovery"
+      ],
+      "tags": [
+        "ai tools",
+        "discovery",
+        "directory"
+      ],
+      "provenance": "Public publisher page inspected; editorial reference, not reuse permission.",
+      "guide": {
+        "advantages": [
+          "Provides another discovery channel for emerging products."
+        ],
+        "limitations": [
+          "Directory listings are not security, pricing or quality verification.",
+          "Automated collection and republication permissions have not been verified."
+        ],
+        "setup_steps": [
+          "Browse a specific category.",
+          "Open the vendor's primary page and confirm use, prices and limitations.",
+          "Write original guidance with the source link; obtain rights before bulk collection."
+        ],
+        "use_cases": [
+          "Finding candidate AI applications"
+        ],
+        "compatible_ai": [
+          "Not a model integration"
+        ],
+        "alternatives": [
+          "https://www.futurepedia.io/",
+          "https://alternativeto.net/"
+        ],
+        "prompt_idea": "Compare five AI tools for [goal] found through public directories; verify each against official sources and explain trade-offs."
+      },
+      "id": 104,
+      "visibility": "public_candidate",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "kind": "link",
+      "name": "AlternativeTo",
+      "url": "https://alternativeto.net/",
+      "use": "Find software alternatives through community suggestions.",
+      "how_to_use": "Search for a known product and compare candidates using primary vendor documentation.",
+      "cost_model": "free_reference",
+      "pricing_url": null,
+      "checked_on": "2026-12-22",
+      "workflow_ids": [
+        "discovery"
+      ],
+      "tags": [
+        "alternatives",
+        "software",
+        "comparisons"
+      ],
+      "provenance": "Public publisher page inspected; editorial reference, not reuse permission.",
+      "guide": {
+        "advantages": [
+          "Community suggestions can surface overlooked alternatives."
+        ],
+        "limitations": [
+          "Votes and listings do not prove functionality, safety or current pricing.",
+          "Bulk reuse rights have not been verified."
+        ],
+        "setup_steps": [
+          "Search for the product you want to replace.",
+          "Shortlist candidates that fit requirements, including open-source options.",
+          "Check official licences, data migration and total costs."
+        ],
+        "use_cases": [
+          "Software replacement research"
+        ],
+        "compatible_ai": [
+          "Not a model integration"
+        ],
+        "alternatives": [
+          "https://openalternative.co/about",
+          "https://www.futurepedia.io/"
+        ],
+        "prompt_idea": "Find alternatives to [software] for [requirements]. Use official evidence, migration effort, licence and total cost; do not rely solely on votes."
+      },
+      "id": 105,
+      "visibility": "public_candidate",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "kind": "link",
+      "name": "Product Hunt API documentation",
+      "url": "https://www.producthunt.com/v2/docs",
+      "use": "Reference for discovering product launch metadata through the publisher API.",
+      "how_to_use": "Review API access, permitted commercial use and rate limits before configuring any connector.",
+      "cost_model": "free_reference",
+      "pricing_url": null,
+      "checked_on": "2026-12-22",
+      "workflow_ids": [
+        "discovery"
+      ],
+      "tags": [
+        "api",
+        "product launch",
+        "discovery"
+      ],
+      "provenance": "Public publisher page inspected; editorial reference, not reuse permission.",
+      "guide": {
+        "advantages": [
+          "Structured publisher API is preferable to copying page content."
+        ],
+        "limitations": [
+          "Authentication, quota and permitted commercial use require review.",
+          "Launch popularity does not establish product quality."
+        ],
+        "setup_steps": [
+          "Read the API documentation and terms.",
+          "Obtain appropriate authorization only if needed and approved.",
+          "Retrieve minimal permitted metadata and independently verify the product."
+        ],
+        "use_cases": [
+          "Monitoring new software releases"
+        ],
+        "compatible_ai": [
+          "Not a model integration"
+        ],
+        "alternatives": [
+          "https://futuretools.io/"
+        ],
+        "prompt_idea": "Build a discovery plan for software launches using permitted APIs. Include rights, rate limits, deduplication and primary-source validation."
+      },
+      "id": 106,
+      "visibility": "public_candidate",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
     }
   ],
   "historical_review": [
