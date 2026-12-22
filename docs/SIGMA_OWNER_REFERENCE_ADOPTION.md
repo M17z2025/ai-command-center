@@ -1,0 +1,41 @@
+# Sigma owner reference adoption — issue #172
+Date: 22 December 2026. Baseline: main at `006685a1f730c3447d10f559554320c7de10a1fe`.
+Status: first source candidate; live verification and independent sign-off outstanding.
+
+## Mission and evidence
+The owner supplied an agentic AI stack, 99 shorthand commands and 50 research websites. The canonical control plane already has Scouter, a model-neutral mesh, private SQLite mission state, and a bounded Mitz PA role. Main has runner readiness and OpenHands fixes; PRs #167, #170 and #171 remain open at inspection. Existing Scouter has candidates for Haystack, Milvus, Grafana, Kubernetes and Moby. A candidate being accepted by Scouter is not deployment evidence.
+
+## Specialist recommendations and alternatives
+- Architecture and AI: integrate shortcuts in the existing advisory owner interface, not a parallel model/router or second assistant. Reuse current Ollama/Qwen and configured model endpoints. Prefer existing product React/Next.js, Postgres/pgvector where already provisioned, or current project data store; compare retrieval alternatives only against measured baselines.
+- Research: include every supplied source as a searchable reference, but separate it from the existing strict unlimited-free software/API admission list. USGS GeoJSON is a first feed candidate, not an activated integration. NASA's API has rate limits and changing endpoints; do not assume unlimited use. Reference: https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php and https://api.nasa.gov/.
+- Engineering alternatives: (A) add 31 new services and connectors now, rejected (duplicate resources, unverified rights/fees and unresolved worker gate); (B) use only a prompt/document list, rejected (not operationally discoverable); (C) validated local catalogue with command expansion and read-only CLI, selected as smallest reversible slice. Compare real retrieval/OCR/evaluation adapters after baseline tests.
+- UX/education/wellbeing: 99 exact shortcuts grouped into nine domains; longest exact match first; unknown shortcuts fail closed; normal language continues unchanged. Creative, schedule, mail, booking, media, development and health-related requests remain advisory. Give safe balanced wellbeing guidance, age-appropriate education, no invented current evidence; use professional referrals where appropriate.
+- Business/finance/operations: no new subscription, infrastructure migration or parallel datastore. Prioritise release blockers and reusable capabilities; commercial managed services are optional only after explicit budget and approved data handling. Marketing, customer support and branding commands draft, not publish.
+- Security/privacy/legal: list metadata and prompts are not connector permissions or certification. Keep secrets and private prompts outside this public repository, never auto-scrape or install from references, validate rights per source/asset/model, record provenance and freshness, deny unapproved spend/action and do not send confidential data to external providers. Treat fetched content as untrusted, prevent SSRF and prompt injection in any future network adapter; preserve SOC 2/ISO 27001 evidence requirements, without implying compliance or certification.
+- Independent reviewer/critic/security gatekeeper must challenge implementation and relevant trust boundaries; this document is authored by the implementation agent and is not their attestation.
+
+## Current implementation scope
+- `headquarters/scouter/owner_reference.json`: 99 commands, 50 sources, 31 distinct stack entries (repeated tools retain all depicted layer roles). Each external source is reference-only and unverified; each stack component is evaluation-only, with a reuse/pilot/managed-service approach and existing Scouter IDs when applicable.
+- `sigma_runtime/owner_reference.py`: validates the local catalogue and expands command text; does not request URLs or execute actions.
+- `scripts/sigma_scouter.py references {commands,sources,stack} --query ...`: searches the catalogue.
+- `sigma_runtime/owner_pa.py`: recognised shortcuts work through the existing advisory mesh; no new service, ports, persistence, credentials or side-effect permissions. Unknown shortcuts reject without invoking the model.
+- `tests/test_sigma_owner_reference.py`: coverage, matching, lookup, bounds, wellbeing instruction, no action result, fail-closed source state.
+- Built-in assistant commands are Sigma-specific, not assumed native ChatGPT commands. Actual image creation, live research, booking, scheduling and sending require the relevant commissioned connector; the expansion itself does not perform those actions.
+
+## Ordered rollout and acceptance
+| Priority | Work | Acceptance |
+|---|---|---|
+| P0 | Review existing runner PRs #167/#170/#171, prove existing private runner and current model-backed owner mission; avoid new services | Exact-head CI, independent gates, real task evidence; no duplicate runner |
+| P1 | Reference catalogue and command routing (this PR) | All entries counted, local and repository tests green; normal language unchanged, no authority increase |
+| P1 | Document pipeline: baseline existing extraction then compare Apache Tika, spaCy, Hugging Face and existing Scouter Docling/Unstract | Representative public/synthetic documents, page provenance, quality/latency benchmark, sandbox, licence/security review |
+| P1 | Search/retrieval: benchmark minimal current store against Haystack, LangChain, LlamaIndex and FAISS; Milvus only for demonstrated scaling | Citation fidelity, retrieval recall, data isolation and backup/recovery demonstrated |
+| P1 | Observability: instrument existing runner with OpenTelemetry and use existing approved Grafana/Prometheus-compatible backend if present | Traces, metrics, error/latency and task completion correlation, no raw sensitive prompts; https://opentelemetry.io/docs/what-is-opentelemetry/ |
+| P2 | Research adapters: verify API/data terms/quotas and provenance, then test USGS, World Bank, NASA, OSM and other official sources by domain | Explicit rights and quotas, bounded network reads of public data, timestamps, caching, attribution, synthetic and authorised live tests |
+| P2 | Model and prompt evaluation: compare configured Qwen/Ollama baseline with approved models/tools, DSPy, Promptly if exact upstream identified | Task-based quality/cost/latency benchmark, no automatic paid fallback |
+| P3 | Managed options (Azure/Fabric/Cohere etc.), alternate UI/hosting, Kubernetes | Only if current infrastructure cannot meet measured needs; owner spend/secret gate plus approved migration/rollback |
+
+Source-specific follow-ups: public data is not automatically free for commercial redistribution; maps, photography, artwork, flight/ship data, music and archives may need asset-level permission. Browser references are for research/navigation, not copied content. Research outputs must distinguish primary sources from secondary commentary/preprints. No external queries run on behalf of users by this change.
+
+## Verification and rollout
+Targeted local verification in an isolated temporary fixture using exact GitHub-fetched owner PA/Scouter sources and new code: 15 tests passed (7 new, 8 existing), CLI source lookup returned USGS. Full repository CI has not yet been verified on the new PR head; the local fixture deliberately does not replace whole-repository CI. No model-backed, live connector, private host, production deployment or independent assurance is claimed.
+Rollback: revert this change; no migration or persistent state change. Move to commissioning only after exact-head CI, independent review and existing private-host model-backed smoke. Record each activation with version, evidence, licence/terms, test, deployment and rollback in its own issue/PR. Keep #172 open until the intended rollout is evidenced.
