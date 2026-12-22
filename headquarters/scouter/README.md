@@ -112,3 +112,12 @@ printf '%s' '//research Compare current retrieval designs' | python scripts/sigm
 ```
 
 The last command requires the existing configured private model. It provides advisory text only; it does not fetch a website, change a calendar, execute code, generate media or send a message. See `docs/SIGMA_OWNER_REFERENCE_ADOPTION.md` for rollout and gates.
+
+The owner's primary natural-language workflow is now:
+
+```bash
+python scripts/sigma_scouter.py recommend "I want to find historical maps and satellite imagery of Zambia"
+python scripts/sigma_scouter.py export-references --db /tmp/sigma-reference-new.sqlite
+```
+
+The result shows the matched process, all associated links with intended uses, candidate stack tools, and task-specific prompt ideas. The catalogue is searchable without a model or network. The SQLite snapshot contains only reference records, never private tasks; the canonical extensible JSON stays in Git. Existing Sigma Owner PA returns the same structured recommendations alongside its advice. Unknown tasks fall back to clarification/research, and no link is automatically visited or authorised.
