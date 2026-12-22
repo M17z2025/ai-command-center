@@ -8,12 +8,18 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+import copy
+from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CATALOG = ROOT / "headquarters" / "scouter" / "owner_reference.json"
 MAX_PROMPT = 3000
+SCOUTER_CATALOG = ROOT / "headquarters" / "scouter" / "catalog.yaml"
+COST_MODELS = {"free_reference", "open_source_self_hosted", "freemium", "paid_subscription", "paid_usage", "paid_quote", "unknown"}
+ENTRY_KINDS = {"link", "repository", "prompt"}
+PUBLIC_ENTRY_FIELDS = {"id", "kind", "name", "url", "platform", "prompt", "use", "how_to_use", "cost_model", "pricing_url", "checked_on", "workflow_ids", "tags", "visibility", "state", "provenance"}
 ADVISORY_BOUNDARY = (
     "Provide advisory text only. Do not claim to have executed external actions, "
     "booked travel, generated media, deployed code, sent messages, or changed accounts. "
@@ -72,6 +78,257 @@ class OwnerReferenceCatalog:
         if set().union(*(set(w["source_ids"]) for w in self.workflows)) != set(range(1, len(self.data["sources"]) + 1)):
             raise ValueError("Every source must be discoverable from a workflow")
 
+        self.entries = self.data.get("entries", [])
+        if not isinstance(self.entries, list):
+            raise ValueError("Entries must be a list")
+        if [item.get("id") for item in self.entries] != list(range(1, len(self.entries) + 1)):
+            raise ValueError("Invalid entry identifiers")
+        self._validate_entries()
+
+    @staticmethod
+    def canonical_url(url: str) -> str:
+        """Only plain public HTTPS links; no credentials, tracking, signed URLs or fragments."""
+        if not isinstance(url, str) or len(url) > 1024 or any(c.isspace() or ord(c) < 32 for c in url):
+            raise ValueError("Invalid public URL")
+        parsed = urlsplit(url)
+        if (parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password
+                or parsed.query or parsed.fragment or parsed.port not in (None, 443)
+                or not re.fullmatch(r"[a-zA-Z0-9.-]+", parsed.hostname)
+                or "." not in parsed.hostname
+                or parsed.hostname.endswith((".local", ".internal", ".localhost", ".test", ".invalid"))
+                or re.fullmatch(r"\d+(?:\.\d+){3}", parsed.hostname)
+                or parsed.hostname.lower() == "localhost"):
+            raise ValueError("Provide a public HTTPS URL without credentials, query or fragment")
+        host = parsed.hostname.lower()
+        path = parsed.path.rstrip("/")
+        if host == "github.com":
+            path = path.removesuffix(".git").lower()
+        return "https://" + host + path
+
+    def _validate_entries(self) -> None:
+        seen_url = set()
+        for item in self.data["sources"] + self.data["stack"]:
+            if item.get("url"):
+                try:
+                    seen_url.add(self.canonical_url(item["url"]))
+                except ValueError:
+                    pass  # Earlier seed metadata remains reference-only.
+        seen_prompts = set()
+        workflow_ids = {w["id"] for w in self.workflows}
+        for entry in self.entries:
+            if set(entry) - PUBLIC_ENTRY_FIELDS:
+                raise ValueError("Unexpected entry fields; private metadata is not accepted")
+            if (entry.get("kind") not in ENTRY_KINDS
+                    or entry.get("visibility") != "public_candidate"
+                    or entry.get("state") != "REFERENCE_ONLY_UNVERIFIED"
+                    or entry.get("cost_model") not in COST_MODELS):
+                raise ValueError("Invalid or activated entry")
+            for key in ("name", "use", "how_to_use", "provenance"):
+                if not isinstance(entry.get(key), str) or not entry[key].strip() or len(entry[key]) > 1500:
+                    raise ValueError(f"Invalid entry {key}")
+            if (not isinstance(entry.get("tags"), list) or not entry["tags"]
+                    or any(not isinstance(t, str) or not t.strip() or len(t) > 80 for t in entry["tags"])
+                    or not isinstance(entry.get("workflow_ids"), list)
+                    or not entry["workflow_ids"]
+                    or not set(entry["workflow_ids"]).issubset(workflow_ids)):
+                raise ValueError("Entry requires tags and valid workflow IDs")
+            date.fromisoformat(entry["checked_on"])
+            if entry.get("pricing_url"):
+                self.canonical_url(entry["pricing_url"])
+            if entry["kind"] == "prompt":
+                for key in ("platform", "prompt"):
+                    if not isinstance(entry.get(key), str) or not entry[key].strip() or len(entry[key]) > MAX_PROMPT:
+                        raise ValueError(f"Invalid prompt {key}")
+                prompt_key = (" ".join(entry["platform"].casefold().split()),
+                              " ".join(entry["prompt"].casefold().split()))
+                if prompt_key in seen_prompts:
+                    raise ValueError("Duplicate prompt")
+                seen_prompts.add(prompt_key)
+                if entry.get("url"):
+                    self.canonical_url(entry["url"])
+            else:
+                url = self.canonical_url(entry.get("url"))
+                if url in seen_url:
+                    raise ValueError("Duplicate resource URL")
+                seen_url.add(url)
+                if entry["kind"] == "repository":
+                    parts = urlsplit(url).path.strip("/").split("/")
+                    if urlsplit(url).hostname != "github.com" or len(parts) != 2 or not all(parts):
+                        raise ValueError("Repository entries require the public GitHub repository root URL")
+
+    @staticmethod
+    def _cost_matches(model: str, cost: str) -> bool:
+        if cost == "all":
+            return True
+        if cost == "free":
+            return model in {"free_reference", "open_source_self_hosted", "freemium"}
+        if cost == "paid":
+            return model in {"freemium", "paid_subscription", "paid_usage", "paid_quote"}
+        if cost == "unknown":
+            return model == "unknown"
+        raise ValueError("Unknown cost filter")
+
+    def scouter_repositories(self) -> list[dict]:
+        """Read canonical Scouter records without copying internal portfolio metadata."""
+        data = json.loads(SCOUTER_CATALOG.read_text(encoding="utf-8"))
+        result = []
+        owner_urls = {self.canonical_url(e["url"]) for e in self.entries if e["kind"] == "repository"}
+        for candidate in data.get("candidates", []):
+            try:
+                url = self.canonical_url(candidate.get("upstream"))
+            except ValueError:
+                continue
+            if urlsplit(url).hostname != "github.com" or len(urlsplit(url).path.strip("/").split("/")) != 2:
+                continue
+            if url in owner_urls:
+                continue
+            result.append({
+                "kind": "repository", "id": candidate["id"], "name": candidate["name"],
+                "url": url, "use": candidate["what_it_does"],
+                "how_to_use": "Read the current upstream documentation and verify licence, maintenance, dependencies, costs and security before adoption.",
+                "cost_model": "unknown", "licence_recorded": candidate.get("licence"),
+                "checked_on": candidate.get("verified_on"),
+                "state": "REFERENCE_ONLY_UNVERIFIED",
+                "provenance": "Existing Scouter reference; historical metadata, not current public approval.",
+                "tags": [candidate.get("category", "")],
+            })
+        return result
+
+    def matching_entries(self, task: str, workflows: list[dict]) -> list[dict]:
+        ids = {w["id"] for w in workflows}
+        return [copy.deepcopy(entry) for entry in self.entries if
+                ids.intersection(entry["workflow_ids"])
+                or self._mentions(task, entry["name"])
+                or any(self._mentions(task, tag) for tag in entry["tags"])]
+
+    def stage_entries(self, batch: list[dict], output: Path, *, public_only_confirmed: bool) -> int:
+        """Prepare a new reviewable candidate file; do not overwrite canonical data or publish."""
+        if not public_only_confirmed or not isinstance(batch, list) or not 1 <= len(batch) <= 50:
+            raise ValueError("Confirm public-only metadata and supply 1–50 entries")
+        data = copy.deepcopy(self.data)
+        data.setdefault("entries", [])
+        existing_repos = {r["url"] for r in self.scouter_repositories()}
+        for item in batch:
+            if not isinstance(item, dict) or set(item) - (PUBLIC_ENTRY_FIELDS - {"id", "visibility", "state"}):
+                raise ValueError("Unexpected intake fields; use public metadata schema")
+            if item.get("kind") == "repository" and self.canonical_url(item.get("url")) in existing_repos:
+                raise ValueError("Repository is already in the Scouter catalogue")
+            data["entries"].append({**item, "id": len(data["entries"]) + 1,
+                                    "visibility": "public_candidate", "state": "REFERENCE_ONLY_UNVERIFIED"})
+        output = Path(output)
+        with output.open("x", encoding="utf-8") as handle:
+            try:
+                json.dump(data, handle, ensure_ascii=False, indent=2)
+                handle.write("\n")
+                handle.flush()
+                OwnerReferenceCatalog(output)  # entire candidate must validate
+            except Exception:
+                output.unlink(missing_ok=True)
+                raise
+        return len(batch)
+
+    def public_recommend(self, task: str, cost: str = "all", platform: str = "") -> dict:
+        """Public-facing preview. No private runtime, project mappings or account data."""
+        if cost not in {"all", "free", "paid", "unknown"}:
+            raise ValueError("Unknown cost filter")
+        result = self.recommend(task)
+        # Only explicitly public-safe fields from the old seed and new candidates.
+        links = [{"kind": "link", "url": x["url"], "use": x["use"], "cost_model": "unknown",
+                  "state": "REFERENCE_ONLY_UNVERIFIED"} for x in result["links"]]
+        links.extend({"kind": "link", "url": x["url"], "name": x["name"],
+                      "use": "Provider or project website; check current features and terms.",
+                      "cost_model": "unknown", "state": "REFERENCE_ONLY_UNVERIFIED"}
+                     for x in result["tools"] if x.get("url"))
+        public_entries = [
+            {key: value for key, value in e.items() if key in PUBLIC_ENTRY_FIELDS}
+            for e in result["entries"]
+        ]
+        repos = result["repositories"]
+        candidates = [*links, *public_entries, *repos]
+        resources = [item for item in candidates if self._cost_matches(item["cost_model"], cost)]
+        prompts = [item for item in public_entries if item["kind"] == "prompt"
+                   and (not platform or platform.casefold() in item["platform"].casefold()
+                        or item["platform"] == "Any AI assistant")]
+        return {
+            "state": "PUBLIC_CATALOGUE_PREVIEW",
+            "workflows": [{"id": w["id"], "title": w["title"], "process": [step.replace("the existing Sigma mesh and approved model routing",
+                                                            "an appropriate approved model and tool routing")
+                                      for step in w["process"]]}
+                          for w in result["workflows"]],
+            "resources": [item for item in resources if item["kind"] != "prompt"],
+            "prompts": prompts,
+            "prompt_ideas": [{"purpose": p["purpose"], "prompt": p["purpose"] + ". Task: " + task.strip()}
+                             for p in result["prompt_ideas"]],
+            "caveat": "Reference-only recommendations. Free reference means viewing information, not unlimited service access. "
+                      "Free and paid plans, platform access, licences and suitability must be checked before use. "
+                      "No resource is installed, purchased, connected or publicly released by this lookup.",
+        }
+
+
+    def public_search(self, query: str = "", *, kind: str = "all", cost: str = "all",
+                      platform: str = "", limit: int = 25, offset: int = 0) -> dict:
+        """Search the single curated reference index; no external crawling or user storage."""
+        if (not isinstance(query, str) or len(query) > MAX_PROMPT
+                or kind not in {"all", "link", "repository", "prompt", "tool", "workflow"}
+                or cost not in {"all", "free", "paid", "unknown"}
+                or not 1 <= limit <= 100 or offset < 0):
+            raise ValueError("Invalid public search parameters")
+        records = [copy.deepcopy(e) for e in self.entries]
+        records.extend(self.scouter_repositories())
+        records.extend({"kind": "link", "name": urlsplit(x["url"]).hostname,
+                        "url": x["url"], "use": x["use"],
+                        "how_to_use": "Visit the source and verify the specific content, rights and pricing.",
+                        "cost_model": "unknown", "state": "REFERENCE_ONLY_UNVERIFIED", "tags": [x["topic"]]}
+                       for x in self.data["sources"])
+        records.extend({"kind": "tool", "name": x["name"], "url": x.get("url"),
+                        "use": "Technology or service candidate: " + ", ".join(x["layers"]),
+                        "how_to_use": "Inspect current documentation and compare against your task, licence and budget.",
+                        "cost_model": "unknown", "state": "REFERENCE_ONLY_UNVERIFIED", "tags": x["layers"]}
+                       for x in self.data["stack"])
+        records.extend({"kind": "prompt", "name": x["command"].removeprefix("//").title(),
+                        "platform": "Any AI assistant", "prompt": x["task"] + ". Task: [your task]",
+                        "use": x["task"], "how_to_use": "Replace the placeholder, then edit for context and verify the response.",
+                        "cost_model": "free_reference", "state": "REFERENCE_ONLY_UNVERIFIED", "tags": [x["category"]]}
+                       for x in self.commands)
+        records.extend({"kind": "workflow", "name": w["title"],
+                        "use": "Step-by-step process", "process": [
+                            step.replace("the existing Sigma mesh and approved model routing",
+                                         "an appropriate approved model and tool routing") for step in w["steps"]],
+                        "cost_model": "free_reference", "state": "REFERENCE_ONLY_UNVERIFIED", "tags": w["keywords"]}
+                       for w in self.workflows)
+        # Public projection is field allowlisted, never exposes internal candidate decisions or held records.
+        allowed = {"kind", "name", "url", "use", "how_to_use", "cost_model", "pricing_url",
+                   "checked_on", "platform", "prompt", "process", "tags", "state",
+                   "provenance", "licence_recorded"}
+        words = re.findall(r"[\w.-]+", query.casefold())
+        ranked = []
+        seen = set()
+        for row in records:
+            if kind != "all" and row["kind"] != kind:
+                continue
+            if not self._cost_matches(row["cost_model"], cost):
+                continue
+            if platform and (row["kind"] != "prompt" or (
+                    platform.casefold() not in row.get("platform", "").casefold()
+                    and row.get("platform") != "Any AI assistant")):
+                continue
+            name = row.get("name", "").casefold()
+            tags = " ".join(row.get("tags", [])).casefold()
+            body = " ".join(str(row.get(k, "")) for k in ("url", "use", "prompt", "platform", "how_to_use")).casefold()
+            if words and not all(word in name or word in tags or word in body for word in words):
+                continue
+            score = sum(5 * (word in name) + 3 * (word in tags) + (word in body) for word in words)
+            key = (row["kind"], row.get("url") or row.get("prompt") or row["name"])
+            if key in seen:
+                continue
+            seen.add(key)
+            ranked.append((score, {key: value for key, value in row.items() if key in allowed}))
+        ranked.sort(key=lambda row: (-row[0], row[1]["name"].casefold(), row[1]["kind"]))
+        return {"state": "PUBLIC_CATALOGUE_PREVIEW", "total": len(ranked),
+                "offset": offset, "limit": limit, "results": [row[1] for row in ranked[offset:offset+limit]],
+                "caveat": "Search relevance is not a quality ranking. Verify current pricing, licence, safety and suitability. "
+                          "Prompt content being free does not mean the chosen AI model is free."}
+
     @staticmethod
     def _mentions(task: str, phrase: str) -> bool:
         return bool(re.search(r"(?<!\w)" + re.escape(phrase.casefold()) + r"(?!\w)", task.casefold()))
@@ -122,7 +379,16 @@ class OwnerReferenceCatalog:
                 "source_ids": sorted(sources), "stack_ids": sorted(tools),
             })
             shortcuts.update({"//research", "//plan", "//checklist"})
+        entries = self.matching_entries(task, workflows)
+        # Match canonical Scouter repository metadata by explicit query terms; no internal portfolio fields.
+        query_words = {word for word in re.findall(r"[a-z0-9]{3,}", task.casefold())
+                       if word not in {"the", "and", "for", "want", "with", "use", "best", "find", "how", "that", "build", "can", "what"}}
+        repos = [r for r in self.scouter_repositories()
+                 if any(self._mentions(r["name"] + " " + r["use"] + " " + " ".join(r["tags"]), word)
+                        for word in query_words)]
         result = {
+            "entries": entries,
+            "repositories": repos,
             "task": task, "state": "LOCAL_REFERENCE_RECOMMENDATION",
             "workflows": workflows,
             "links": [item for item in self.data["sources"] if item["id"] in sources],
@@ -152,13 +418,16 @@ class OwnerReferenceCatalog:
                            "url TEXT, details TEXT NOT NULL, PRIMARY KEY (kind,id))")
                 for kind, label_key in (
                     ("sources", "use"), ("stack", "name"), ("commands", "command"),
-                    ("workflows", "title"),
+                    ("workflows", "title"), ("entries", "name"),
                 ):
                     db.executemany(
                         "INSERT INTO catalogue VALUES (?, ?, ?, ?, ?)",
                         [(kind, str(item["id"]), item[label_key], item.get("url"),
-                          json.dumps(item, ensure_ascii=False)) for item in self.data[kind]],
+                          json.dumps(item, ensure_ascii=False)) for item in self.data.get(kind, [])],
                     )
+                db.executemany("INSERT INTO catalogue VALUES (?, ?, ?, ?, ?)",
+                               [("repositories", str(r["id"]), r["name"], r["url"],
+                                 json.dumps(r, ensure_ascii=False)) for r in self.scouter_repositories()])
                 db.execute("CREATE INDEX catalogue_kind_label ON catalogue(kind,label)")
         except Exception:
             path.unlink(missing_ok=True)
@@ -167,11 +436,13 @@ class OwnerReferenceCatalog:
 
     def list(self, kind: str, query: str = "") -> list[dict]:
         """Case-insensitive catalogue lookup; returns independent copies."""
-        if kind not in {"commands", "sources", "stack"}:
+        if kind not in {"commands", "sources", "stack", "entries", "repositories"}:
             raise ValueError("Unknown catalogue type")
         words = query.casefold().split()
+        items = ([*self.scouter_repositories(), *[e for e in self.entries if e["kind"] == "repository"]]
+                 if kind == "repositories" else self.data.get(kind, []))
         return [
-            json.loads(json.dumps(item)) for item in self.data[kind]
+            json.loads(json.dumps(item)) for item in items
             if all(word in json.dumps(item, ensure_ascii=False).casefold() for word in words)
         ]
 
