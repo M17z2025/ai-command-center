@@ -5,8 +5,15 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from sigma_runtime.scouter import ScouterPolicy, SearXNGClient
+from sigma_runtime.owner_reference import OwnerReferenceCatalog
 
 
 def main() -> int:
@@ -27,7 +34,14 @@ def main() -> int:
     search_parser.add_argument("query")
     search_parser.add_argument("--limit", type=int, default=20)
 
+    references = sub.add_parser("references", help="Search owner reference commands, sources or stack (not an approval)")
+    references.add_argument("kind", choices=["commands", "sources", "stack"])
+    references.add_argument("--query", default="")
+
     args = parser.parse_args()
+    if args.command == "references":
+        print(json.dumps(OwnerReferenceCatalog().list(args.kind, args.query), indent=2))
+        return 0
     policy = ScouterPolicy()
 
     if args.command == "validate":
