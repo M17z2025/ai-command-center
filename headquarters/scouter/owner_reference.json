@@ -1,0 +1,1333 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-22",
+  "provenance": "Owner-supplied three reference images; labels are intake, not evidence of production integration or licence rights.",
+  "commands": [
+    {
+      "id": 1,
+      "command": "//write better",
+      "category": "writing",
+      "task": "Improve clarity, tone and structure while preserving meaning"
+    },
+    {
+      "id": 2,
+      "command": "//summarize",
+      "category": "writing",
+      "task": "Summarise the supplied material"
+    },
+    {
+      "id": 3,
+      "command": "//expand",
+      "category": "writing",
+      "task": "Expand with useful detail without inventing facts"
+    },
+    {
+      "id": 4,
+      "command": "//rewrite",
+      "category": "writing",
+      "task": "Rewrite for the stated audience"
+    },
+    {
+      "id": 5,
+      "command": "//shorten",
+      "category": "writing",
+      "task": "Condense while preserving key points"
+    },
+    {
+      "id": 6,
+      "command": "//bullet points",
+      "category": "writing",
+      "task": "Convert material to concise bullet points"
+    },
+    {
+      "id": 7,
+      "command": "//blog post",
+      "category": "writing",
+      "task": "Draft an original blog post"
+    },
+    {
+      "id": 8,
+      "command": "//social post",
+      "category": "writing",
+      "task": "Draft a social post without publishing"
+    },
+    {
+      "id": 9,
+      "command": "//caption",
+      "category": "writing",
+      "task": "Draft a caption"
+    },
+    {
+      "id": 10,
+      "command": "//headline",
+      "category": "writing",
+      "task": "Draft headline options"
+    },
+    {
+      "id": 11,
+      "command": "//description",
+      "category": "writing",
+      "task": "Draft a clear description"
+    },
+    {
+      "id": 12,
+      "command": "//create image",
+      "category": "visuals",
+      "task": "Prepare an original image-generation brief"
+    },
+    {
+      "id": 13,
+      "command": "//illustration",
+      "category": "visuals",
+      "task": "Prepare an original illustration brief"
+    },
+    {
+      "id": 14,
+      "command": "//poster",
+      "category": "visuals",
+      "task": "Draft a poster layout and copy"
+    },
+    {
+      "id": 15,
+      "command": "//infographic",
+      "category": "visuals",
+      "task": "Prepare an evidence-based infographic brief"
+    },
+    {
+      "id": 16,
+      "command": "//thumbnail",
+      "category": "visuals",
+      "task": "Prepare a thumbnail brief"
+    },
+    {
+      "id": 17,
+      "command": "//logo",
+      "category": "visuals",
+      "task": "Develop distinct original logo concepts"
+    },
+    {
+      "id": 18,
+      "command": "//banner",
+      "category": "visuals",
+      "task": "Prepare a banner design brief"
+    },
+    {
+      "id": 19,
+      "command": "//wallpaper",
+      "category": "visuals",
+      "task": "Prepare a wallpaper brief"
+    },
+    {
+      "id": 20,
+      "command": "//edit image",
+      "category": "visuals",
+      "task": "Plan edits to user-authorised imagery"
+    },
+    {
+      "id": 21,
+      "command": "//cartoon",
+      "category": "visuals",
+      "task": "Prepare a cartoon transformation brief for authorised imagery"
+    },
+    {
+      "id": 22,
+      "command": "//meme",
+      "category": "visuals",
+      "task": "Prepare an original meme concept"
+    },
+    {
+      "id": 23,
+      "command": "//plan",
+      "category": "productivity",
+      "task": "Make an actionable plan"
+    },
+    {
+      "id": 24,
+      "command": "//todo list",
+      "category": "productivity",
+      "task": "Make a prioritised task list"
+    },
+    {
+      "id": 25,
+      "command": "//schedule",
+      "category": "productivity",
+      "task": "Propose a schedule without modifying calendars"
+    },
+    {
+      "id": 26,
+      "command": "//organize",
+      "category": "productivity",
+      "task": "Organise ideas or information"
+    },
+    {
+      "id": 27,
+      "command": "//prioritize",
+      "category": "productivity",
+      "task": "Rank tasks with rationale and dependencies"
+    },
+    {
+      "id": 28,
+      "command": "//summarize long text",
+      "category": "productivity",
+      "task": "Summarise long text with key qualifications"
+    },
+    {
+      "id": 29,
+      "command": "//key points",
+      "category": "productivity",
+      "task": "Extract key takeaways"
+    },
+    {
+      "id": 30,
+      "command": "//decision",
+      "category": "productivity",
+      "task": "Compare options and tradeoffs"
+    },
+    {
+      "id": 31,
+      "command": "//outline",
+      "category": "productivity",
+      "task": "Create an ordered outline"
+    },
+    {
+      "id": 32,
+      "command": "//checklist",
+      "category": "productivity",
+      "task": "Create a checklist"
+    },
+    {
+      "id": 33,
+      "command": "//research",
+      "category": "productivity",
+      "task": "Plan or synthesise evidence-backed research and identify information gaps"
+    },
+    {
+      "id": 34,
+      "command": "//joke",
+      "category": "creative",
+      "task": "Write an appropriate original joke"
+    },
+    {
+      "id": 35,
+      "command": "//riddle",
+      "category": "creative",
+      "task": "Write an original riddle"
+    },
+    {
+      "id": 36,
+      "command": "//story idea",
+      "category": "creative",
+      "task": "Develop an original story premise"
+    },
+    {
+      "id": 37,
+      "command": "//game",
+      "category": "creative",
+      "task": "Develop an original game concept"
+    },
+    {
+      "id": 38,
+      "command": "//quiz",
+      "category": "creative",
+      "task": "Draft a quiz and answer key"
+    },
+    {
+      "id": 39,
+      "command": "//trivia",
+      "category": "creative",
+      "task": "Draft fact-checked trivia"
+    },
+    {
+      "id": 40,
+      "command": "//magic",
+      "category": "creative",
+      "task": "Develop a fictional magical element"
+    },
+    {
+      "id": 41,
+      "command": "//challenge",
+      "category": "creative",
+      "task": "Draft a safe creative challenge"
+    },
+    {
+      "id": 42,
+      "command": "//fun facts",
+      "category": "creative",
+      "task": "Provide supported interesting facts"
+    },
+    {
+      "id": 43,
+      "command": "//would you rather",
+      "category": "creative",
+      "task": "Draft appropriate choices"
+    },
+    {
+      "id": 44,
+      "command": "//fantasy world",
+      "category": "creative",
+      "task": "Develop an original fictional world"
+    },
+    {
+      "id": 45,
+      "command": "//explain",
+      "category": "education",
+      "task": "Explain in age-appropriate plain language"
+    },
+    {
+      "id": 46,
+      "command": "//study tips",
+      "category": "education",
+      "task": "Suggest practical study methods"
+    },
+    {
+      "id": 47,
+      "command": "//practice questions",
+      "category": "education",
+      "task": "Draft practice questions with explanations"
+    },
+    {
+      "id": 48,
+      "command": "//math help",
+      "category": "education",
+      "task": "Teach mathematical reasoning step by step"
+    },
+    {
+      "id": 49,
+      "command": "//science facts",
+      "category": "education",
+      "task": "Explain supported scientific facts"
+    },
+    {
+      "id": 50,
+      "command": "//history summary",
+      "category": "education",
+      "task": "Summarise history with context"
+    },
+    {
+      "id": 51,
+      "command": "//language help",
+      "category": "education",
+      "task": "Support language learning with examples"
+    },
+    {
+      "id": 52,
+      "command": "//grammar tips",
+      "category": "education",
+      "task": "Explain grammar and offer practice"
+    },
+    {
+      "id": 53,
+      "command": "//essay outline",
+      "category": "education",
+      "task": "Outline an essay without misrepresenting authorship"
+    },
+    {
+      "id": 54,
+      "command": "//research topic",
+      "category": "education",
+      "task": "Suggest a research question and starting sources"
+    },
+    {
+      "id": 55,
+      "command": "//homework help",
+      "category": "education",
+      "task": "Tutor the learner rather than completing assessed work deceptively"
+    },
+    {
+      "id": 56,
+      "command": "//workout plan",
+      "category": "wellness",
+      "task": "Suggest safe adaptable activity and ask about relevant constraints"
+    },
+    {
+      "id": 57,
+      "command": "//diet plan",
+      "category": "wellness",
+      "task": "Offer balanced general nutrition information without restrictive or unsafe targets"
+    },
+    {
+      "id": 58,
+      "command": "//nutrition tips",
+      "category": "wellness",
+      "task": "Offer evidence-based balanced nutrition guidance"
+    },
+    {
+      "id": 59,
+      "command": "//fitness routine",
+      "category": "wellness",
+      "task": "Suggest a safe adaptable routine"
+    },
+    {
+      "id": 60,
+      "command": "//yoga routine",
+      "category": "wellness",
+      "task": "Suggest gentle adaptable yoga practice"
+    },
+    {
+      "id": 61,
+      "command": "//meditation guide",
+      "category": "wellness",
+      "task": "Offer a simple meditation exercise"
+    },
+    {
+      "id": 62,
+      "command": "//stress relief",
+      "category": "wellness",
+      "task": "Suggest low-risk coping techniques"
+    },
+    {
+      "id": 63,
+      "command": "//sleep tips",
+      "category": "wellness",
+      "task": "Offer general sleep-hygiene information"
+    },
+    {
+      "id": 64,
+      "command": "//healthy recipes",
+      "category": "wellness",
+      "task": "Suggest balanced meals respecting allergies and preferences"
+    },
+    {
+      "id": 65,
+      "command": "//weight loss plan",
+      "category": "wellness",
+      "task": "Offer non-restrictive wellbeing support without calorie targets or rapid weight-loss advice"
+    },
+    {
+      "id": 66,
+      "command": "//muscle gain",
+      "category": "wellness",
+      "task": "Suggest safe strength-training and balanced nutrition principles"
+    },
+    {
+      "id": 67,
+      "command": "//travel itinerary",
+      "category": "travel",
+      "task": "Draft an itinerary with verification needs"
+    },
+    {
+      "id": 68,
+      "command": "//travel tips",
+      "category": "travel",
+      "task": "Suggest practical travel tips"
+    },
+    {
+      "id": 69,
+      "command": "//packing list",
+      "category": "travel",
+      "task": "Prepare a trip-specific packing list"
+    },
+    {
+      "id": 70,
+      "command": "//destination ideas",
+      "category": "travel",
+      "task": "Compare suitable destinations"
+    },
+    {
+      "id": 71,
+      "command": "//budget travel",
+      "category": "travel",
+      "task": "Draft a travel budget with assumptions"
+    },
+    {
+      "id": 72,
+      "command": "//local guide",
+      "category": "travel",
+      "task": "Prepare a guide using verified local information when available"
+    },
+    {
+      "id": 73,
+      "command": "//hotel suggestions",
+      "category": "travel",
+      "task": "Compare hotel options using verified live evidence when available"
+    },
+    {
+      "id": 74,
+      "command": "//flight tips",
+      "category": "travel",
+      "task": "Offer practical flight-planning advice"
+    },
+    {
+      "id": 75,
+      "command": "//itinerary planner",
+      "category": "travel",
+      "task": "Build a proposed itinerary without booking"
+    },
+    {
+      "id": 76,
+      "command": "//travel blog",
+      "category": "travel",
+      "task": "Draft an original travel article"
+    },
+    {
+      "id": 77,
+      "command": "//tourist places",
+      "category": "travel",
+      "task": "Suggest attractions and identify opening-hour verification needs"
+    },
+    {
+      "id": 78,
+      "command": "//business plan",
+      "category": "business",
+      "task": "Draft a business plan with assumptions"
+    },
+    {
+      "id": 79,
+      "command": "//marketing strategy",
+      "category": "business",
+      "task": "Propose a measurable marketing strategy"
+    },
+    {
+      "id": 80,
+      "command": "//content ideas",
+      "category": "business",
+      "task": "Brainstorm useful business content"
+    },
+    {
+      "id": 81,
+      "command": "//product description",
+      "category": "business",
+      "task": "Draft an accurate product description"
+    },
+    {
+      "id": 82,
+      "command": "//customer service",
+      "category": "business",
+      "task": "Draft customer-support answers without sending them"
+    },
+    {
+      "id": 83,
+      "command": "//sales tips",
+      "category": "business",
+      "task": "Offer ethical sales advice"
+    },
+    {
+      "id": 84,
+      "command": "//business email",
+      "category": "business",
+      "task": "Draft a professional email without sending it"
+    },
+    {
+      "id": 85,
+      "command": "//proposal",
+      "category": "business",
+      "task": "Draft a proposal including assumptions and scope"
+    },
+    {
+      "id": 86,
+      "command": "//report",
+      "category": "business",
+      "task": "Draft a structured report with evidence gaps"
+    },
+    {
+      "id": 87,
+      "command": "//presentation",
+      "category": "business",
+      "task": "Prepare an editable presentation outline"
+    },
+    {
+      "id": 88,
+      "command": "//startup ideas",
+      "category": "business",
+      "task": "Evaluate original startup concepts"
+    },
+    {
+      "id": 89,
+      "command": "//code",
+      "category": "technology",
+      "task": "Propose code in the existing repository architecture"
+    },
+    {
+      "id": 90,
+      "command": "//debug",
+      "category": "technology",
+      "task": "Analyse supplied defects and propose tests and fixes"
+    },
+    {
+      "id": 91,
+      "command": "//explain code",
+      "category": "technology",
+      "task": "Explain supplied code accurately"
+    },
+    {
+      "id": 92,
+      "command": "//algorithm",
+      "category": "technology",
+      "task": "Compare algorithms with correctness and complexity"
+    },
+    {
+      "id": 93,
+      "command": "//html code",
+      "category": "technology",
+      "task": "Draft accessible HTML"
+    },
+    {
+      "id": 94,
+      "command": "//python code",
+      "category": "technology",
+      "task": "Draft Python with tests"
+    },
+    {
+      "id": 95,
+      "command": "//database query",
+      "category": "technology",
+      "task": "Draft parameterised queries without executing them"
+    },
+    {
+      "id": 96,
+      "command": "//app idea",
+      "category": "technology",
+      "task": "Develop an original app concept without creating a new project"
+    },
+    {
+      "id": 97,
+      "command": "//computer tips",
+      "category": "technology",
+      "task": "Offer practical safe computer guidance"
+    },
+    {
+      "id": 98,
+      "command": "//cybersecurity",
+      "category": "technology",
+      "task": "Offer defensive security guidance for authorised systems"
+    },
+    {
+      "id": 99,
+      "command": "//tech news",
+      "category": "technology",
+      "task": "Summarise verified current technology news or state the lack of live evidence"
+    }
+  ],
+  "sources": [
+    {
+      "id": 1,
+      "url": "https://zoom.earth",
+      "topic": "geo",
+      "use": "Satellite-weather visualisation",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 2,
+      "url": "https://flightradar24.com",
+      "topic": "travel",
+      "use": "Flight tracking",
+      "mode": "licensed_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 3,
+      "url": "https://marinetraffic.com",
+      "topic": "geo",
+      "use": "Maritime tracking",
+      "mode": "licensed_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 4,
+      "url": "https://windy.com",
+      "topic": "geo",
+      "use": "Weather and wind maps",
+      "mode": "licensed_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 5,
+      "url": "https://lightningmaps.org",
+      "topic": "geo",
+      "use": "Lightning activity",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 6,
+      "url": "https://earthquake.usgs.gov",
+      "topic": "geo",
+      "use": "Earthquake feeds",
+      "mode": "api_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED",
+      "review_docs": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php"
+    },
+    {
+      "id": 7,
+      "url": "https://submarinecablemap.com",
+      "topic": "geo",
+      "use": "Internet infrastructure maps",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 8,
+      "url": "https://globalforestwatch.org",
+      "topic": "geo",
+      "use": "Forest change and environmental monitoring",
+      "mode": "api_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 9,
+      "url": "https://worldometers.info",
+      "topic": "data",
+      "use": "Population and other statistics; cross-check primary sources",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 10,
+      "url": "https://internetlivestats.com",
+      "topic": "data",
+      "use": "Internet activity statistics; cross-check currency",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 11,
+      "url": "https://thetruesize.com",
+      "topic": "education",
+      "use": "Geography scale comparisons",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 12,
+      "url": "https://oldmapsonline.org",
+      "topic": "geo",
+      "use": "Historic map discovery",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 13,
+      "url": "https://davidrumsey.com",
+      "topic": "geo",
+      "use": "Historic map archive",
+      "mode": "rights_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 14,
+      "url": "https://openstreetmap.org",
+      "topic": "geo",
+      "use": "Open mapping data and attribution review",
+      "mode": "api_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED",
+      "review_docs": "https://operations.osmfoundation.org/policies/"
+    },
+    {
+      "id": 15,
+      "url": "https://window-swap.com",
+      "topic": "creative",
+      "use": "Virtual scenic views",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 16,
+      "url": "https://virtualvacation.us",
+      "topic": "travel",
+      "use": "Virtual travel exploration",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 17,
+      "url": "https://mapcrunch.com",
+      "topic": "travel",
+      "use": "Geographic discovery",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 18,
+      "url": "https://atlasobscura.com",
+      "topic": "travel",
+      "use": "Unusual destinations and travel research",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 19,
+      "url": "https://neal.fun",
+      "topic": "education",
+      "use": "Interactive learning and UX inspiration; do not copy",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 20,
+      "url": "https://htwins.net/scale2",
+      "topic": "education",
+      "use": "Scale-of-universe education",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 21,
+      "url": "https://eyes.nasa.gov",
+      "topic": "science",
+      "use": "Solar-system exploration",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 22,
+      "url": "https://stellarium-web.org",
+      "topic": "science",
+      "use": "Sky-map exploration",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 23,
+      "url": "https://apod.nasa.gov",
+      "topic": "science",
+      "use": "Astronomy images; verify individual rights and API changes",
+      "mode": "rights_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED",
+      "review_docs": "https://api.nasa.gov/"
+    },
+    {
+      "id": 24,
+      "url": "https://images.nasa.gov",
+      "topic": "science",
+      "use": "Scientific imagery; asset-level rights review",
+      "mode": "api_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 25,
+      "url": "https://pudding.cool",
+      "topic": "data",
+      "use": "Visual journalism and data storytelling inspiration",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 26,
+      "url": "https://ourworldindata.org",
+      "topic": "data",
+      "use": "Research data and charts; confirm dataset licence",
+      "mode": "api_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 27,
+      "url": "https://gapminder.org",
+      "topic": "data",
+      "use": "Global development data and teaching",
+      "mode": "rights_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 28,
+      "url": "https://informationisbeautiful.net",
+      "topic": "data",
+      "use": "Visual communication inspiration; do not copy",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 29,
+      "url": "https://data.worldbank.org",
+      "topic": "data",
+      "use": "Economic and development data",
+      "mode": "api_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 30,
+      "url": "https://data.tuik.gov.tr",
+      "topic": "data",
+      "use": "Turkish official statistics",
+      "mode": "rights_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 31,
+      "url": "https://archive.org",
+      "topic": "culture",
+      "use": "Archive research with item-level rights",
+      "mode": "rights_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 32,
+      "url": "https://gutenberg.org",
+      "topic": "culture",
+      "use": "Literature with jurisdiction-specific copyright checks",
+      "mode": "rights_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 33,
+      "url": "https://openlibrary.org",
+      "topic": "culture",
+      "use": "Book metadata and discovery",
+      "mode": "api_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 34,
+      "url": "https://loc.gov",
+      "topic": "culture",
+      "use": "Library of Congress collections",
+      "mode": "api_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 35,
+      "url": "https://europeana.eu",
+      "topic": "culture",
+      "use": "European cultural collections",
+      "mode": "api_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 36,
+      "url": "https://dp.la",
+      "topic": "culture",
+      "use": "US digital library metadata",
+      "mode": "api_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 37,
+      "url": "https://artsandculture.google.com",
+      "topic": "culture",
+      "use": "Virtual museum visits; no copying proprietary content",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 38,
+      "url": "https://rijksmuseum.nl",
+      "topic": "culture",
+      "use": "Museum artwork discovery; item-level rights",
+      "mode": "rights_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 39,
+      "url": "https://wikiart.org",
+      "topic": "culture",
+      "use": "Art references; item-level rights",
+      "mode": "rights_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 40,
+      "url": "https://publicdomainreview.org",
+      "topic": "culture",
+      "use": "Historical cultural research; item-level rights",
+      "mode": "rights_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 41,
+      "url": "https://openculture.com",
+      "topic": "education",
+      "use": "Educational links; verify underlying rights",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 42,
+      "url": "https://metmuseum.org",
+      "topic": "culture",
+      "use": "Museum collection data; item-level rights",
+      "mode": "api_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 43,
+      "url": "https://musicmap.info",
+      "topic": "culture",
+      "use": "Music genre taxonomy inspiration",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 44,
+      "url": "https://radiooooo.com",
+      "topic": "culture",
+      "use": "Music discovery; no unauthorised playback or redistribution",
+      "mode": "licensed_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 45,
+      "url": "https://listen.hatnote.com",
+      "topic": "creative",
+      "use": "Data-sonification inspiration",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 46,
+      "url": "https://wikipedia.org",
+      "topic": "education",
+      "use": "Starting-point knowledge; verify citations and licence",
+      "mode": "api_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 47,
+      "url": "https://timeanddate.com",
+      "topic": "travel",
+      "use": "Timezone and calendar reference",
+      "mode": "licensed_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 48,
+      "url": "https://sciencedaily.com",
+      "topic": "science",
+      "use": "Science news leads; verify original research",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 49,
+      "url": "https://arxiv.org",
+      "topic": "science",
+      "use": "Preprint discovery; not necessarily peer-reviewed",
+      "mode": "api_review",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": 50,
+      "url": "https://observablehq.com",
+      "topic": "data",
+      "use": "Data visualisation and notebook inspiration",
+      "mode": "reference",
+      "state": "REFERENCE_ONLY_UNVERIFIED"
+    }
+  ],
+  "stack": [
+    {
+      "id": 1,
+      "name": "Azure App Service",
+      "layers": [
+        "frontend"
+      ],
+      "mode": "managed_review",
+      "approach": "Existing hosting first; only use on approved Azure deployment",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 2,
+      "name": "React",
+      "layers": [
+        "frontend"
+      ],
+      "mode": "reuse_first",
+      "approach": "Reuse existing product frontend",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 3,
+      "name": "Next.js",
+      "layers": [
+        "frontend"
+      ],
+      "mode": "reuse_first",
+      "approach": "Reuse existing Next.js products where appropriate",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 4,
+      "name": "Streamlit",
+      "layers": [
+        "frontend"
+      ],
+      "mode": "pilot",
+      "approach": "Internal data prototypes only; no second customer frontend",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 5,
+      "name": "Azure AI Content Understanding (OCR)",
+      "layers": [
+        "document_ingestion"
+      ],
+      "mode": "managed_review",
+      "approach": "Compare against private OCR; restricted data requires explicit approval",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 6,
+      "name": "Apache Tika",
+      "layers": [
+        "document_ingestion"
+      ],
+      "mode": "pilot",
+      "approach": "Benchmark file extraction against existing Docling/Unstract candidates",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 7,
+      "name": "Microsoft Fabric",
+      "layers": [
+        "document_ingestion"
+      ],
+      "mode": "managed_review",
+      "approach": "Enterprise analytics option; avoid duplicate store",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 8,
+      "name": "LangChain",
+      "layers": [
+        "document_ingestion",
+        "preprocessing",
+        "retrieval",
+        "prompt_engineering"
+      ],
+      "mode": "pilot",
+      "approach": "Use bounded library adapters only; do not replace Sigma Mesh",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 9,
+      "name": "Azure AI Search",
+      "layers": [
+        "preprocessing",
+        "vector_database",
+        "retrieval"
+      ],
+      "mode": "managed_review",
+      "approach": "Benchmark versus existing search/vector store only when approved",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 10,
+      "name": "spaCy",
+      "layers": [
+        "preprocessing"
+      ],
+      "mode": "pilot",
+      "approach": "Local text extraction, entity and language processing",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 11,
+      "name": "Hugging Face",
+      "layers": [
+        "preprocessing",
+        "embeddings",
+        "llm"
+      ],
+      "mode": "pilot",
+      "approach": "Evaluate specific models and per-model licences locally",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 12,
+      "name": "Cohere",
+      "layers": [
+        "embeddings"
+      ],
+      "mode": "managed_review",
+      "approach": "Embedding/reranking comparison; approved endpoint and budget only",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 13,
+      "name": "OpenAI",
+      "layers": [
+        "embeddings",
+        "llm"
+      ],
+      "mode": "managed_review",
+      "approach": "Existing configured inference only; no paid auto-fallback",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 14,
+      "name": "Azure",
+      "layers": [
+        "embeddings",
+        "llm"
+      ],
+      "mode": "managed_review",
+      "approach": "Azure-hosted model option; approved tenant/region and budget only",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 15,
+      "name": "Azure Cosmos DB",
+      "layers": [
+        "vector_database"
+      ],
+      "mode": "managed_review",
+      "approach": "Do not duplicate existing database",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 16,
+      "name": "Azure SQL Database",
+      "layers": [
+        "vector_database"
+      ],
+      "mode": "managed_review",
+      "approach": "Only for an approved workload with verified current vector support",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 17,
+      "name": "Haystack",
+      "layers": [
+        "retrieval"
+      ],
+      "mode": "scouter_reuse",
+      "approach": "Existing Scouter candidate; compare against minimal retrieval pipeline",
+      "state": "EVALUATION_ONLY",
+      "scouter_id": "haystack"
+    },
+    {
+      "id": 18,
+      "name": "Milvus",
+      "layers": [
+        "retrieval",
+        "vector_database"
+      ],
+      "mode": "scouter_reuse",
+      "approach": "Existing candidate; consider only at proven scale beyond current storage",
+      "state": "EVALUATION_ONLY",
+      "scouter_id": "milvus"
+    },
+    {
+      "id": 19,
+      "name": "FAISS",
+      "layers": [
+        "retrieval"
+      ],
+      "mode": "pilot",
+      "approach": "Local retrieval benchmark; not a multi-tenant production database",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 20,
+      "name": "LlamaIndex",
+      "layers": [
+        "retrieval"
+      ],
+      "mode": "pilot",
+      "approach": "Compare retrieval adapters; no parallel orchestration brain",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 21,
+      "name": "Promptly",
+      "layers": [
+        "prompt_engineering"
+      ],
+      "mode": "reference",
+      "approach": "Identify exact upstream product before evaluating; no installation assumed",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 22,
+      "name": "DSPy",
+      "layers": [
+        "prompt_engineering"
+      ],
+      "mode": "pilot",
+      "approach": "Offline prompt evaluation and optimisation benchmark",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 23,
+      "name": "Meta",
+      "layers": [
+        "llm"
+      ],
+      "mode": "pilot",
+      "approach": "Evaluate suitable specific model licence and deployment constraints",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 24,
+      "name": "Mistral AI",
+      "layers": [
+        "llm"
+      ],
+      "mode": "pilot",
+      "approach": "Evaluate suitable specific model licence and compare against existing local model",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 25,
+      "name": "Azure Container Apps",
+      "layers": [
+        "deployment"
+      ],
+      "mode": "managed_review",
+      "approach": "Optional approved hosting target; avoid migrating existing hosts by default",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 26,
+      "name": "Terraform",
+      "layers": [
+        "deployment"
+      ],
+      "mode": "pilot",
+      "approach": "Review current licence and compare existing infrastructure-as-code before adoption",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 27,
+      "name": "Docker",
+      "layers": [
+        "deployment"
+      ],
+      "mode": "reuse_first",
+      "approach": "Preserve existing containerised private runtime; Scouter candidate is Moby",
+      "state": "EVALUATION_ONLY",
+      "scouter_id": "moby"
+    },
+    {
+      "id": 28,
+      "name": "Kubernetes",
+      "layers": [
+        "deployment"
+      ],
+      "mode": "scouter_reuse",
+      "approach": "Existing candidate; only after single-host operational need is proven",
+      "state": "EVALUATION_ONLY",
+      "scouter_id": "kubernetes"
+    },
+    {
+      "id": 29,
+      "name": "Azure AI Foundry",
+      "layers": [
+        "observability"
+      ],
+      "mode": "managed_review",
+      "approach": "Optional evaluation/managed service; verify cost and region",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 30,
+      "name": "OpenTelemetry",
+      "layers": [
+        "observability"
+      ],
+      "mode": "pilot",
+      "approach": "Instrument existing runtime and runner; no sensitive prompt/log data, https://opentelemetry.io/docs/what-is-opentelemetry/",
+      "state": "EVALUATION_ONLY"
+    },
+    {
+      "id": 31,
+      "name": "Grafana",
+      "layers": [
+        "observability"
+      ],
+      "mode": "scouter_reuse",
+      "approach": "Existing candidate; use with approved telemetry backend, no duplicate monitoring",
+      "state": "EVALUATION_ONLY",
+      "scouter_id": "grafana"
+    }
+  ]
+}
